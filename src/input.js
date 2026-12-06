@@ -1,0 +1,27 @@
+const KEY_MAP = new Map([
+  ["a", "left"],
+  ["arrowleft", "aimLeft"],
+  ["d", "right"],
+  ["arrowright", "aimRight"],
+  ["w", "jump"],
+  [" ", "jump"],
+  ["e", "interact"],
+]);
+
+export function bindInput(state, canvas) {
+  const setKey = (event, pressed) => {
+    const action = KEY_MAP.get(event.key.toLowerCase());
+    if (!action) return;
+    state.input[action] = pressed;
+    if (action === "jump" || action === "aimLeft" || action === "aimRight") {
+      event.preventDefault();
+    }
+  };
+
+  window.addEventListener("keydown", (event) => setKey(event, true));
+  window.addEventListener("keyup", (event) => setKey(event, false));
+  window.addEventListener("blur", () => {
+    for (const action of Object.keys(state.input)) state.input[action] = false;
+  });
+  canvas.addEventListener("pointerdown", () => canvas.focus());
+}

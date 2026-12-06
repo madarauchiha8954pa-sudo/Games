@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#160f16">
+    <title>Magma Theodolite</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">VOLCANIC ENGINEERING PUZZLE</p>
+          <h1>Magma Theodolite</h1>
+        </div>
+        <p id="level-label" class="level-label">LEVEL 1 · THE ALIGNMENT CHAMBER</p>
+      </header>
+      <section class="game-frame" aria-label="Magma Theodolite game">
+        <canvas id="game-canvas" width="960" height="540" aria-label="Volcanic puzzle game scene">
+          Your browser does not support HTML Canvas.
+        </canvas>
+        <div class="game-hud">
+          <p id="objective" aria-live="polite">Survey the chamber and align the viaduct.</p>
+          <p id="status" aria-live="polite">Use the controls to begin.</p>
+        </div>
+      </section>
+      <footer class="controls">
+        <span><kbd>A</kbd><kbd>D</kbd> move</span>
+        <span><kbd>W</kbd> / <kbd>Space</kbd> jump</span>
+        <span><kbd>E</kbd> interact</span>
+        <span><kbd>←</kbd><kbd>→</kbd> aim</span>
+      </footer>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

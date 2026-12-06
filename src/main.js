@@ -1,0 +1,31 @@
+import { bindInput } from "./input.js";
+import { drawScene, CANVAS_HEIGHT, CANVAS_WIDTH } from "./renderer.js";
+import { createGameState } from "./state.js";
+
+const canvas = document.querySelector("#game-canvas");
+const context = canvas?.getContext("2d");
+if (!canvas || !context) throw new Error("Unable to initialize the game canvas.");
+
+const state = createGameState();
+const objective = document.querySelector("#objective");
+const status = document.querySelector("#status");
+const levelLabel = document.querySelector("#level-label");
+if (!objective || !status || !levelLabel) throw new Error("The game interface is incomplete.");
+
+bindInput(state, canvas);
+let previousTime = 0;
+
+function frame(timestamp) {
+  const delta = Math.min((timestamp - previousTime) / 1000 || 0, 0.05);
+  previousTime = timestamp;
+  state.elapsed += delta;
+  drawScene(context, state);
+  status.textContent = state.lastMessage;
+  levelLabel.textContent = "LEVEL 1 · THE ALIGNMENT CHAMBER";
+  requestAnimationFrame(frame);
+}
+
+canvas.width = CANVAS_WIDTH;
+canvas.height = CANVAS_HEIGHT;
+document.title = "Magma Theodolite";
+requestAnimationFrame(frame);
