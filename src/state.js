@@ -13,6 +13,7 @@ export function createGameState() {
       vy: 0,
       grounded: false,
       health: 3,
+      invulnerability: 0,
     },
     input: {
       left: false,

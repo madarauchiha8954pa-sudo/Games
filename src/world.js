@@ -21,7 +21,21 @@ export function createWorld() {
     bridges: [
       { id: "alignment-viaduct", x: 385, y: 407, width: 190, height: 23, active: false, stability: 0 },
     ],
-    vents: [],
+    vents: [
+      {
+        id: "west-vent",
+        x: 158,
+        y: 430,
+        width: 42,
+        height: 34,
+        startAt: 24,
+        warningDuration: 2.5,
+        activeDuration: 4,
+        cooldown: 13.5,
+        phase: "dormant",
+      },
+    ],
+    spawn: { x: 90, y: 380 },
     decorations: [
       { x: 72, y: 307, size: 23 },
       { x: 309, y: 374, size: 18 },

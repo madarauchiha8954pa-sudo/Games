@@ -71,7 +71,32 @@ function drawPlatform(context, platform) {
   }
 }
 
+function drawVents(context, world, elapsed) {
+  for (const vent of world.vents) {
+    const color = vent.phase === "active"
+      ? "#ff6634"
+      : vent.phase === "warning"
+        ? "#ffd46e"
+        : "#66565a";
+    context.fillStyle = "#252127";
+    context.fillRect(vent.x - 4, vent.y - 5, vent.width + 8, 12);
+    context.fillStyle = color;
+    context.fillRect(vent.x, vent.y - 4, vent.width, 6);
+    if (vent.phase === "warning" || vent.phase === "active") {
+      const height = vent.phase === "active" ? 62 + Math.sin(elapsed * 17) * 9 : 18;
+      context.fillStyle = vent.phase === "active" ? "rgba(255, 104, 35, 0.78)" : "rgba(255, 212, 110, 0.5)";
+      context.beginPath();
+      context.moveTo(vent.x + 5, vent.y - 5);
+      context.lineTo(vent.x + vent.width / 2, vent.y - height);
+      context.lineTo(vent.x + vent.width - 5, vent.y - 5);
+      context.closePath();
+      context.fill();
+    }
+  }
+}
+
 function drawPlayer(context, player) {
+  if (player.invulnerability > 0 && Math.floor(player.invulnerability * 12) % 2 === 0) return;
   context.fillStyle = "rgba(12, 9, 12, 0.34)";
   context.beginPath();
   context.ellipse(player.x + player.width / 2, player.y + player.height + 2, 16, 5, 0, 0, Math.PI * 2);
@@ -184,6 +209,7 @@ export function drawScene(context, state) {
     context.fillRect(decoration.x - 4, 418, 8, 12);
   }
   for (const platform of world.platforms) drawPlatform(context, platform);
+  drawVents(context, world, elapsed);
   drawBridges(context, state);
   drawTheodolites(context, state);
   drawBlocks(context, state);
