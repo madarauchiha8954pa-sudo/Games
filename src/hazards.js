@@ -33,7 +33,12 @@ function resetPlayer(state, reason) {
 }
 
 export function updateHazards(state, delta) {
-  for (const vent of state.world.vents) setVentPhase(vent, state.elapsed);
+  for (const vent of state.world.vents) {
+    setVentPhase(vent, state.elapsed);
+    if (vent.travel) {
+      vent.x = vent.originX + Math.sin(state.elapsed * Math.PI * 2 / vent.travelPeriod) * vent.travel;
+    }
+  }
   const { player, world } = state;
   player.invulnerability = Math.max(0, player.invulnerability - delta);
   if (player.invulnerability > 0) return;

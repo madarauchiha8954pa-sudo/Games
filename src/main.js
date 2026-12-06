@@ -8,13 +8,14 @@ import { updateBlocks } from "./blocks.js";
 import { updateBridges } from "./bridges.js";
 import { updateHazards } from "./hazards.js";
 import { updateTutorial } from "./tutorial.js";
+import { updateLevelTwoObjective } from "./objectives.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
 if (!canvas || !context) throw new Error("Unable to initialize the game canvas.");
 
 const state = createGameState();
-state.world = createWorld();
+state.world = createWorld(state.levelIndex);
 const objective = document.querySelector("#objective");
 const status = document.querySelector("#status");
 const levelLabel = document.querySelector("#level-label");
@@ -33,12 +34,15 @@ function frame(timestamp) {
     updateTheodolites(state, delta);
     updateBridges(state);
     updateHazards(state, delta);
-    updateTutorial(state);
+    if (state.levelIndex === 0) updateTutorial(state);
+    if (state.levelIndex === 1) updateLevelTwoObjective(state);
   }
   drawScene(context, state);
   objective.textContent = state.objective;
   status.textContent = state.lastMessage;
-  levelLabel.textContent = "LEVEL 1 · THE ALIGNMENT CHAMBER";
+  levelLabel.textContent = state.levelIndex === 1
+    ? "LEVEL 2 · THE VOLCANIC CROSSING"
+    : "LEVEL 1 · THE ALIGNMENT CHAMBER";
   requestAnimationFrame(frame);
 }
 

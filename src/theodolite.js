@@ -39,9 +39,10 @@ export function updateTheodolites(state, delta) {
   const scope = world.theodolites.find(({ id }) => id === state.activeTheodoliteId);
   if (scope) {
     const direction = Number(input.aimRight) - Number(input.aimLeft);
-    const limit = scope.id === "west" ? Math.PI / 4 : Math.PI - Math.PI / 4;
-    const minAngle = scope.id === "west" ? -limit : limit;
-    const maxAngle = scope.id === "west" ? limit : Math.PI * 2 - limit;
+    const side = scope.side ?? (scope.id === "west" ? "west" : "east");
+    const limit = side === "west" ? Math.PI / 4 : Math.PI - Math.PI / 4;
+    const minAngle = side === "west" ? -limit : limit;
+    const maxAngle = side === "west" ? limit : Math.PI * 2 - limit;
     scope.angle = Math.max(minAngle, Math.min(maxAngle, scope.angle + direction * AIM_SPEED * delta));
     if (direction !== 0) state.lastMessage = "Fine-tune the beam until the alignment indicator turns green.";
   }
