@@ -2,6 +2,11 @@ const RUN_SPEED = 235;
 const JUMP_SPEED = 465;
 const GRAVITY = 1250;
 
+function getPlatforms(state) {
+  const bridges = state.world.bridges.filter((bridge) => bridge.active);
+  return [...state.world.platforms, ...bridges];
+}
+
 function overlaps(left, right) {
   return left.x < right.x + right.width
     && left.x + left.width > right.x
@@ -40,10 +45,11 @@ export function updatePlayer(state, delta) {
   const previousX = player.x;
   const previousY = player.y;
   const direction = Number(input.right) - Number(input.left);
+  const platforms = getPlatforms(state);
 
   player.vx = direction * RUN_SPEED;
   player.x += player.vx * delta;
-  resolveHorizontal(player, world.platforms, previousX);
+  resolveHorizontal(player, platforms, previousX);
   player.x = Math.max(0, Math.min(world.width - player.width, player.x));
 
   if (input.jumpPressed && player.grounded) {
@@ -53,7 +59,7 @@ export function updatePlayer(state, delta) {
   input.jumpPressed = false;
   player.vy = Math.min(player.vy + GRAVITY * delta, 900);
   player.y += player.vy * delta;
-  resolveVertical(player, world.platforms, previousY);
+  resolveVertical(player, platforms, previousY);
 
   if (player.y > world.height + 40) {
     player.x = 90;

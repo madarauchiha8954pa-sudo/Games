@@ -147,6 +147,25 @@ function drawBlocks(context, state) {
   context.textAlign = "left";
 }
 
+function drawBridges(context, state) {
+  for (const bridge of state.world.bridges) {
+    if (!bridge.active) continue;
+    context.save();
+    context.shadowColor = "#79e9ed";
+    context.shadowBlur = 18;
+    context.fillStyle = "#70dce3";
+    context.fillRect(bridge.x, bridge.y, bridge.width, bridge.height);
+    context.shadowBlur = 0;
+    context.fillStyle = "#c5ffff";
+    context.fillRect(bridge.x, bridge.y, bridge.width, 4);
+    context.fillStyle = "#408f9b";
+    for (let x = bridge.x + 12; x < bridge.x + bridge.width; x += 24) {
+      context.fillRect(x, bridge.y + 8, 3, bridge.height - 8);
+    }
+    context.restore();
+  }
+}
+
 export function drawScene(context, state) {
   context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const elapsed = state.elapsed;
@@ -165,6 +184,7 @@ export function drawScene(context, state) {
     context.fillRect(decoration.x - 4, 418, 8, 12);
   }
   for (const platform of world.platforms) drawPlatform(context, platform);
+  drawBridges(context, state);
   drawTheodolites(context, state);
   drawBlocks(context, state);
   drawPlayer(context, state.player);
@@ -176,4 +196,9 @@ export function drawScene(context, state) {
   context.fillText(`The Alignment Chamber · Level ${state.levelIndex + 1}`, 28, 66);
   context.fillStyle = state.isAligned ? "#8ff1bc" : "#f2c38f";
   context.fillText(`ALIGNMENT ${Math.round(state.alignment * 100)}%`, 28, 90);
+  const bridge = world.bridges.find((item) => item.active);
+  if (bridge) {
+    context.fillStyle = "#a9f5d1";
+    context.fillText(`VIADUCT STABILITY ${bridge.stability}%`, 28, 112);
+  }
 }

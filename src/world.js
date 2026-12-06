@@ -18,6 +18,9 @@ export function createWorld() {
       { id: "amber", polarity: "positive", x: 244, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
       { id: "cyan", polarity: "negative", x: 303, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
     ],
+    bridges: [
+      { id: "alignment-viaduct", x: 385, y: 407, width: 190, height: 23, active: false, stability: 0 },
+    ],
     vents: [],
     decorations: [
       { x: 72, y: 307, size: 23 },

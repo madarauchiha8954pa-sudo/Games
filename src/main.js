@@ -5,6 +5,7 @@ import { createWorld } from "./world.js";
 import { updatePlayer } from "./physics.js";
 import { updateTheodolites } from "./theodolite.js";
 import { updateBlocks } from "./blocks.js";
+import { updateBridges } from "./bridges.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
@@ -27,6 +28,7 @@ function frame(timestamp) {
   updatePlayer(state, delta);
   updateBlocks(state);
   updateTheodolites(state, delta);
+  updateBridges(state);
   drawScene(context, state);
   status.textContent = state.lastMessage;
   levelLabel.textContent = "LEVEL 1 · THE ALIGNMENT CHAMBER";
