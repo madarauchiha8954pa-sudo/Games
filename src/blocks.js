@@ -10,6 +10,24 @@ function distanceBetween(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
+function compatiblePair(a, b) {
+  const pairMatches = !a.pairId && !b.pairId ? true : a.pairId === b.pairId;
+  return a.polarity !== b.polarity && pairMatches;
+}
+
+function validLockedPair(a, b) {
+  return Boolean(
+    a
+    && b
+    && a.id !== b.id
+    && a.locked
+    && b.locked
+    && a.pairedWith === b.id
+    && b.pairedWith === a.id
+    && compatiblePair(a, b),
+  );
+}
+
 function carryBlock(state) {
   const block = state.world.blocks.find(({ id }) => id === state.carriedBlockId);
   if (!block) return;
@@ -35,7 +53,7 @@ export function updateBlocks(state) {
     const carried = state.world.blocks.find(({ id }) => id === state.carriedBlockId);
     const compatible = nearestBlock(
       state,
-      (block) => block.id !== carried?.id && !block.locked && block.polarity !== carried?.polarity,
+      (block) => block.id !== carried?.id && !block.locked && compatiblePair(block, carried),
     );
     if (carried && compatible && distanceBetween(blockCenter(carried), blockCenter(compatible)) <= 48) {
       carried.pairedWith = compatible.id;
@@ -49,10 +67,14 @@ export function updateBlocks(state) {
 
     const incompatible = nearestBlock(
       state,
-      (block) => block.id !== carried?.id && !block.locked && block.polarity === carried?.polarity,
+      (block) => block.id !== carried?.id
+        && !block.locked
+        && (block.polarity === carried?.polarity || block.pairId !== carried?.pairId),
     );
     if (carried && incompatible && distanceBetween(blockCenter(carried), blockCenter(incompatible)) <= 48) {
-      state.lastMessage = "Same-polarity blocks cannot pair. Find an opposite polarity.";
+      state.lastMessage = incompatible.polarity === carried.polarity
+        ? "Same-polarity blocks cannot pair. Find an opposite polarity."
+        : "Those blocks belong to different bridge circuits. Match the circuit markers.";
       return;
     }
 
@@ -71,6 +93,13 @@ export function updateBlocks(state) {
 }
 
 export function allBlocksPaired(world) {
-  return world.blocks.length > 0
-    && world.blocks.every((block) => block.locked && block.pairedWith !== null);
+  return world.blocks.length > 0 && world.blocks.every((block) => {
+    const partner = world.blocks.find(({ id }) => id === block.pairedWith);
+    return validLockedPair(block, partner);
+  });
+}
+
+export function isPairLocked(world, pairId) {
+  const pair = world.blocks.filter((block) => block.pairId === pairId);
+  return pair.length === 2 && validLockedPair(pair[0], pair[1]);
 }

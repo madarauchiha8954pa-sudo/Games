@@ -1,7 +1,7 @@
-import { allBlocksPaired } from "./blocks.js";
+import { allBlocksPaired, isPairLocked } from "./blocks.js";
 
 export function updateBridges(state) {
-  const paired = allBlocksPaired(state.world);
+  const allPaired = allBlocksPaired(state.world);
   const hazardsClear = state.world.vents.every((vent) => vent.phase === "dormant");
   for (const bridge of state.world.bridges) {
     const wasActive = bridge.active;
@@ -14,7 +14,10 @@ export function updateBridges(state) {
         (crust) => crust.id === id && (crust.phase === "formed" || crust.phase === "crumbling"),
       )
     ));
-    const canBuild = state.angleAligned && paired && hazardsClear && pathClear && crustsClear;
+    const correctBlocks = bridge.requiredPairId
+      ? isPairLocked(state.world, bridge.requiredPairId)
+      : allPaired;
+    const canBuild = state.angleAligned && correctBlocks && hazardsClear && pathClear && crustsClear;
     bridge.stability = canBuild ? Math.round(state.alignment * 100) : 0;
     bridge.active = canBuild && bridge.stability >= 87;
     if (bridge.active !== wasActive) {
@@ -23,6 +26,25 @@ export function updateBridges(state) {
         : "Viaduct destabilized. Restore alignment, paired blocks, and safe conditions.";
     }
   }
+}
+
+export function isBridgeNetworkConnected(world) {
+  const network = world.bridgeNetwork;
+  if (!network) return world.bridges.length > 0 && world.bridges.every((bridge) => bridge.active);
+
+  const reachable = new Set([network.entryNode]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const bridge of world.bridges) {
+      if (bridge.active && reachable.has(bridge.fromNode) && !reachable.has(bridge.toNode)) {
+        reachable.add(bridge.toNode);
+        changed = true;
+      }
+    }
+  }
+  return reachable.has(network.exitNode)
+    && world.bridges.every((bridge) => bridge.active);
 }
 
 export function activeBridgePlatforms(world) {

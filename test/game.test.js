@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { updateBridges } from "../src/bridges.js";
+import { isBridgeNetworkConnected, updateBridges } from "../src/bridges.js";
+import { allBlocksPaired, isPairLocked } from "../src/blocks.js";
 import { updateCaldera } from "../src/caldera.js";
 import { updateHazards } from "../src/hazards.js";
 import { updatePlayer } from "../src/physics.js";
@@ -13,6 +14,22 @@ function createLevelState(levelIndex) {
   state.levelIndex = levelIndex;
   state.world = createWorld(levelIndex);
   return state;
+}
+
+function pairAllBlocks(world) {
+  const groups = new Map();
+  for (const block of world.blocks) {
+    const key = block.pairId ?? "tutorial-pair";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(block);
+  }
+  for (const pair of groups.values()) {
+    if (pair.length !== 2) continue;
+    pair[0].locked = true;
+    pair[1].locked = true;
+    pair[0].pairedWith = pair[1].id;
+    pair[1].pairedWith = pair[0].id;
+  }
 }
 
 test("all three levels provide connected routes and their required mechanics", () => {
@@ -42,10 +59,7 @@ test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () =
   const state = createLevelState(0);
   state.angleAligned = true;
   state.alignment = 1;
-  for (const block of state.world.blocks) {
-    block.locked = true;
-    block.pairedWith = "paired";
-  }
+  pairAllBlocks(state.world);
 
   updateBridges(state);
   assert.equal(state.world.bridges[0].active, true);
@@ -118,10 +132,7 @@ test("temporary crust warns, obstructs its route, then clears it again", () => {
   const state = createLevelState(3);
   state.angleAligned = true;
   state.alignment = 1;
-  for (const block of state.world.blocks) {
-    block.locked = true;
-    block.pairedWith = "paired";
-  }
+  pairAllBlocks(state.world);
 
   const crust = state.world.temporaryCrust[0];
   state.elapsed = crust.startAt + crust.warningDuration + 0.1;
@@ -135,6 +146,35 @@ test("temporary crust warns, obstructs its route, then clears it again", () => {
   updateBridges(state);
   assert.equal(crust.phase, "dormant");
   assert.equal(state.world.bridges[0].active, true);
+});
+
+test("each core viaduct validates only its assigned polarity circuit", () => {
+  const state = createLevelState(3);
+  state.angleAligned = true;
+  state.alignment = 1;
+  const [amber, cyan] = state.world.blocks;
+  amber.locked = true;
+  cyan.locked = true;
+  amber.pairedWith = cyan.id;
+  cyan.pairedWith = amber.id;
+
+  assert.equal(isPairLocked(state.world, "core-pair-1"), true);
+  assert.equal(allBlocksPaired(state.world), false);
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].active, true);
+  assert.equal(state.world.bridges[1].active, false);
+
+  cyan.polarity = "positive";
+  assert.equal(isPairLocked(state.world, "core-pair-1"), false);
+});
+
+test("core bridge network connectivity requires every ordered segment", () => {
+  const world = createWorld(3);
+  for (const bridge of world.bridges) bridge.active = true;
+  assert.equal(isBridgeNetworkConnected(world), true);
+
+  world.bridges[2].fromNode = "disconnected-shelf";
+  assert.equal(isBridgeNetworkConnected(world), false);
 });
 
 test("level completion unlocks the next level and loading resets gameplay state", () => {
