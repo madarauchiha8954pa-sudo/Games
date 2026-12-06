@@ -9,6 +9,7 @@ import { updateBridges } from "./bridges.js";
 import { updateHazards } from "./hazards.js";
 import { updateTutorial } from "./tutorial.js";
 import { updateLevelTwoObjective } from "./objectives.js";
+import { updateCaldera } from "./caldera.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
@@ -29,9 +30,10 @@ function frame(timestamp) {
   previousTime = timestamp;
   if (state.screen !== "complete") {
     state.elapsed += delta;
+    updateTheodolites(state, delta);
+    updateCaldera(state);
     updatePlayer(state, delta);
     updateBlocks(state);
-    updateTheodolites(state, delta);
     updateBridges(state);
     updateHazards(state, delta);
     if (state.levelIndex === 0) updateTutorial(state);

@@ -114,9 +114,9 @@ function drawCalderaFeatures(context, world) {
     context.restore();
   }
   for (const obstacle of world.alignmentObstacles) {
-    context.fillStyle = "#352e34";
+    context.fillStyle = obstacle.blocking ? "#352e34" : "#477f70";
     context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-    context.fillStyle = "#a36a4e";
+    context.fillStyle = obstacle.blocking ? "#a36a4e" : "#8ce1b7";
     context.fillRect(obstacle.x + 4, obstacle.y + 4, obstacle.width - 8, obstacle.height - 8);
   }
 }
@@ -144,9 +144,10 @@ function drawPlayer(context, player) {
 
 function drawTheodolites(context, state) {
   for (const scope of state.world.theodolites) {
+    const partner = state.world.theodolites.find(({ id }) => id === scope.partnerId);
     const beamLength = 420;
-    const endX = scope.x + Math.cos(scope.angle) * beamLength;
-    const endY = scope.y + Math.sin(scope.angle) * beamLength;
+    const endX = partner?.x ?? scope.x + Math.cos(scope.angle) * beamLength;
+    const endY = partner?.y ?? scope.y + Math.sin(scope.angle) * beamLength;
     context.save();
     context.strokeStyle = state.isAligned ? "rgba(120, 255, 190, 0.82)" : "rgba(255, 183, 91, 0.62)";
     context.lineWidth = state.isAligned ? 3 : 2;
@@ -253,6 +254,10 @@ export function drawScene(context, state) {
   if (bridge) {
     context.fillStyle = "#a9f5d1";
     context.fillText(`VIADUCT STABILITY ${bridge.stability}%`, 28, 112);
+  }
+  if (state.alignmentObstructed) {
+    context.fillStyle = "#ffb66d";
+    context.fillText("LASER PATH OBSTRUCTED", 28, 134);
   }
   if (state.screen === "complete") {
     context.fillStyle = "rgba(15, 11, 16, 0.76)";

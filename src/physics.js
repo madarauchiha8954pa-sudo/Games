@@ -1,10 +1,13 @@
+import { rotatingPlatformCollisionBounds } from "./caldera.js";
+
 const RUN_SPEED = 235;
 const JUMP_SPEED = 465;
 const GRAVITY = 1250;
 
 function getPlatforms(state) {
   const bridges = state.world.bridges.filter((bridge) => bridge.active);
-  return [...state.world.platforms, ...bridges];
+  const rotating = state.world.rotatingPlatforms.map(rotatingPlatformCollisionBounds);
+  return [...state.world.platforms, ...bridges, ...rotating];
 }
 
 function overlaps(left, right) {
@@ -62,11 +65,12 @@ export function updatePlayer(state, delta) {
   resolveVertical(player, platforms, previousY);
 
   if (player.y > world.height + 40) {
-    player.x = 90;
-    player.y = 380;
+    player.x = world.spawn.x;
+    player.y = world.spawn.y;
     player.vx = 0;
     player.vy = 0;
     player.health = Math.max(0, player.health - 1);
+    player.invulnerability = 1.25;
     state.lastMessage = "The lava swallowed you. Return to the survey point.";
   }
 }

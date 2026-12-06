@@ -51,5 +51,6 @@ export function updateTheodolites(state, delta) {
   state.alignment = errors.length === 0
     ? 0
     : Math.max(0, 1 - errors.reduce((sum, error) => sum + error, 0) / errors.length / 0.35);
-  state.isAligned = errors.every((error) => error <= MAX_ANGLE_ERROR);
+  state.angleAligned = errors.every((error) => error <= MAX_ANGLE_ERROR);
+  state.isAligned = state.angleAligned && !state.alignmentObstructed;
 }

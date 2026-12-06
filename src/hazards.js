@@ -44,6 +44,12 @@ export function updateHazards(state, delta) {
   if (player.invulnerability > 0) return;
 
   const bounds = { x: player.x, y: player.y, width: player.width, height: player.height };
+  const safeZone = world.safeZones.some((zone) => (
+    bounds.x + bounds.width > zone.x
+    && bounds.x < zone.x + zone.width
+    && bounds.y + bounds.height >= zone.y - 20
+  ));
+  if (safeZone) return;
   const vent = world.vents.find((item) => item.phase === "active" && touches(bounds, item));
   if (vent) {
     resetPlayer(state, "A basalt vent erupted beneath you. Regroup at the safe ledge.");

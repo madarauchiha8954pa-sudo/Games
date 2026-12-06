@@ -3,10 +3,13 @@ import { allBlocksPaired } from "./blocks.js";
 export function updateBridges(state) {
   const paired = allBlocksPaired(state.world);
   const hazardsClear = state.world.vents.every((vent) => vent.phase === "dormant");
-  const canBuild = state.isAligned && paired && hazardsClear && !state.alignmentObstructed;
-
   for (const bridge of state.world.bridges) {
     const wasActive = bridge.active;
+    const blockers = bridge.obstacleIds ?? [];
+    const pathClear = blockers.every((id) => (
+      !state.world.alignmentObstacles.some((obstacle) => obstacle.id === id && obstacle.blocking)
+    ));
+    const canBuild = state.isAligned && paired && hazardsClear && pathClear;
     bridge.stability = canBuild ? Math.round(state.alignment * 100) : 0;
     bridge.active = canBuild && bridge.stability >= 87;
     if (bridge.active !== wasActive) {
