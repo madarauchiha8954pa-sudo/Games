@@ -18,6 +18,27 @@ import { updateAlignmentPuzzle } from "./alignment.js";
 import { loadLevel, loadProgress } from "./progression.js";
 import { isAudioSupported, playFeedback, setAudioEnabled } from "./audio.js";
 
+const LEVEL_LABELS = [
+  "LEVEL 1 · THE ALIGNMENT CHAMBER",
+  "LEVEL 2 · THE VOLCANIC CROSSING",
+  "LEVEL 3 · THE SHATTERED CALDERA",
+  "LEVEL 4 · THE CORE OF OBLIVION",
+];
+const LEVEL_NAMES = [
+  "Alignment Chamber",
+  "Volcanic Crossing",
+  "Shattered Caldera",
+  "Core of Oblivion",
+];
+
+function updateText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function updateHidden(element, hidden) {
+  if (element.hidden !== hidden) element.hidden = hidden;
+}
+
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
 if (!canvas || !context) throw new Error("Unable to initialize the game canvas.");
@@ -29,12 +50,6 @@ const objective = document.querySelector("#objective");
 const status = document.querySelector("#status");
 const levelLabel = document.querySelector("#level-label");
 const levelButtons = [...document.querySelectorAll("[data-level]")];
-const levelNames = [
-  "Alignment Chamber",
-  "Volcanic Crossing",
-  "Shattered Caldera",
-  "Core of Oblivion",
-];
 const levelSelect = document.querySelector("#level-select");
 const mainMenu = document.querySelector("#main-menu");
 const pauseMenu = document.querySelector("#pause-menu");
@@ -139,37 +154,35 @@ function frame(timestamp) {
   }
   previousScreen = state.screen;
   drawScene(context, state);
-  objective.textContent = state.objective;
-  status.textContent = state.lastMessage;
-  levelLabel.textContent = [
-    "LEVEL 1 · THE ALIGNMENT CHAMBER",
-    "LEVEL 2 · THE VOLCANIC CROSSING",
-    "LEVEL 3 · THE SHATTERED CALDERA",
-    "LEVEL 4 · THE CORE OF OBLIVION",
-  ][state.levelIndex];
+  updateText(objective, state.objective);
+  updateText(status, state.lastMessage);
+  updateText(levelLabel, LEVEL_LABELS[state.levelIndex]);
   for (const button of levelButtons) {
     const levelIndex = Number(button.dataset.level);
     const complete = state.progress.completedLevels.includes(levelIndex);
-    button.disabled = levelIndex > state.progress.unlockedLevelIndex;
-    button.classList.toggle("is-active", levelIndex === state.levelIndex);
-    button.classList.toggle("is-complete", complete);
-    button.textContent = `${String(levelIndex + 1).padStart(2, "0")} · ${levelNames[levelIndex]}${complete ? " · Complete" : ""}`;
-    button.setAttribute(
-      "aria-label",
-      `Level ${levelIndex + 1}: ${levelNames[levelIndex]}${complete ? ", complete" : button.disabled ? ", locked" : ", unlocked"}`,
-    );
-    if (levelIndex === state.levelIndex) button.setAttribute("aria-current", "step");
-    else button.removeAttribute("aria-current");
+    const disabled = levelIndex > state.progress.unlockedLevelIndex;
+    const active = levelIndex === state.levelIndex;
+    const label = `${String(levelIndex + 1).padStart(2, "0")} · ${LEVEL_NAMES[levelIndex]}${complete ? " · Complete" : ""}`;
+    const accessibleLabel = `Level ${levelIndex + 1}: ${LEVEL_NAMES[levelIndex]}${complete ? ", complete" : disabled ? ", locked" : ", unlocked"}`;
+    if (button.disabled !== disabled) button.disabled = disabled;
+    if (button.classList.contains("is-active") !== active) button.classList.toggle("is-active", active);
+    if (button.classList.contains("is-complete") !== complete) button.classList.toggle("is-complete", complete);
+    updateText(button, label);
+    if (button.getAttribute("aria-label") !== accessibleLabel) {
+      button.setAttribute("aria-label", accessibleLabel);
+    }
+    if (active && button.getAttribute("aria-current") !== "step") button.setAttribute("aria-current", "step");
+    else if (!active && button.hasAttribute("aria-current")) button.removeAttribute("aria-current");
   }
-  levelSelect.hidden = state.screen !== "levelSelect" && state.screen !== "menu";
-  mainMenu.hidden = state.screen !== "menu";
-  pauseMenu.hidden = state.screen !== "paused";
-  selectionActions.hidden = state.screen !== "levelSelect";
-  completionActions.hidden = state.screen !== "complete";
-  completionMessage.textContent = state.gameWon
+  updateHidden(levelSelect, state.screen !== "levelSelect" && state.screen !== "menu");
+  updateHidden(mainMenu, state.screen !== "menu");
+  updateHidden(pauseMenu, state.screen !== "paused");
+  updateHidden(selectionActions, state.screen !== "levelSelect");
+  updateHidden(completionActions, state.screen !== "complete");
+  updateText(completionMessage, state.gameWon
     ? "All four surveys complete. The volcanic core is stable."
-    : `${levelLabel.textContent} survey complete.`;
-  nextButton.hidden = state.levelIndex >= 3 || state.levelIndex + 1 > state.progress.unlockedLevelIndex;
+    : `${LEVEL_LABELS[state.levelIndex]} survey complete.`);
+  updateHidden(nextButton, state.levelIndex >= 3 || state.levelIndex + 1 > state.progress.unlockedLevelIndex);
   requestAnimationFrame(frame);
 }
 
