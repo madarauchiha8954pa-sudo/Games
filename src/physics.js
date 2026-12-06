@@ -1,0 +1,66 @@
+const RUN_SPEED = 235;
+const JUMP_SPEED = 465;
+const GRAVITY = 1250;
+
+function overlaps(left, right) {
+  return left.x < right.x + right.width
+    && left.x + left.width > right.x
+    && left.y < right.y + right.height
+    && left.y + left.height > right.y;
+}
+
+function resolveHorizontal(player, platforms, previousX) {
+  for (const platform of platforms) {
+    if (!overlaps(player, platform)) continue;
+    if (player.vx > 0 && previousX + player.width <= platform.x + 1) {
+      player.x = platform.x - player.width;
+    } else if (player.vx < 0 && previousX >= platform.x + platform.width - 1) {
+      player.x = platform.x + platform.width;
+    }
+  }
+}
+
+function resolveVertical(player, platforms, previousY) {
+  player.grounded = false;
+  for (const platform of platforms) {
+    if (!overlaps(player, platform)) continue;
+    if (player.vy >= 0 && previousY + player.height <= platform.y + 1) {
+      player.y = platform.y - player.height;
+      player.vy = 0;
+      player.grounded = true;
+    } else if (player.vy < 0 && previousY >= platform.y + platform.height - 1) {
+      player.y = platform.y + platform.height;
+      player.vy = 0;
+    }
+  }
+}
+
+export function updatePlayer(state, delta) {
+  const { player, input, world } = state;
+  const previousX = player.x;
+  const previousY = player.y;
+  const direction = Number(input.right) - Number(input.left);
+
+  player.vx = direction * RUN_SPEED;
+  player.x += player.vx * delta;
+  resolveHorizontal(player, world.platforms, previousX);
+  player.x = Math.max(0, Math.min(world.width - player.width, player.x));
+
+  if (input.jumpPressed && player.grounded) {
+    player.vy = -JUMP_SPEED;
+    player.grounded = false;
+  }
+  input.jumpPressed = false;
+  player.vy = Math.min(player.vy + GRAVITY * delta, 900);
+  player.y += player.vy * delta;
+  resolveVertical(player, world.platforms, previousY);
+
+  if (player.y > world.height + 40) {
+    player.x = 90;
+    player.y = 380;
+    player.vx = 0;
+    player.vy = 0;
+    player.health = Math.max(0, player.health - 1);
+    state.lastMessage = "The lava swallowed you. Return to the survey point.";
+  }
+}

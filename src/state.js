@@ -18,6 +18,7 @@ export function createGameState() {
       left: false,
       right: false,
       jump: false,
+      jumpPressed: false,
       interact: false,
       aimLeft: false,
       aimRight: false,

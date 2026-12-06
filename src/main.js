@@ -2,6 +2,7 @@ import { bindInput } from "./input.js";
 import { drawScene, CANVAS_HEIGHT, CANVAS_WIDTH } from "./renderer.js";
 import { createGameState } from "./state.js";
 import { createWorld } from "./world.js";
+import { updatePlayer } from "./physics.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
@@ -21,6 +22,7 @@ function frame(timestamp) {
   const delta = Math.min((timestamp - previousTime) / 1000 || 0, 0.05);
   previousTime = timestamp;
   state.elapsed += delta;
+  updatePlayer(state, delta);
   drawScene(context, state);
   status.textContent = state.lastMessage;
   levelLabel.textContent = "LEVEL 1 · THE ALIGNMENT CHAMBER";

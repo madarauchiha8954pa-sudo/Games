@@ -12,6 +12,9 @@ export function bindInput(state, canvas) {
   const setKey = (event, pressed) => {
     const action = KEY_MAP.get(event.key.toLowerCase());
     if (!action) return;
+    if (action === "jump" && pressed && !state.input.jump) {
+      state.input.jumpPressed = true;
+    }
     state.input[action] = pressed;
     if (action === "jump" || action === "aimLeft" || action === "aimRight") {
       event.preventDefault();
