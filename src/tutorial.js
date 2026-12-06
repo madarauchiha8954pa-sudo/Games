@@ -1,0 +1,26 @@
+import { allBlocksPaired } from "./blocks.js";
+
+export function updateTutorial(state) {
+  if (state.screen === "complete") return;
+  const paired = allBlocksPaired(state.world);
+  const bridgeBuilt = state.world.bridges.some((bridge) => bridge.active);
+
+  if (!state.isAligned) {
+    state.tutorialStep = 1;
+    state.objective = "1 / 3 · Calibrate both theodolites until alignment reaches 100%.";
+  } else if (!paired) {
+    state.tutorialStep = 2;
+    state.objective = "2 / 3 · Pair the amber (+) and cyan (−) blocks.";
+  } else if (!bridgeBuilt) {
+    state.tutorialStep = 3;
+    state.objective = "3 / 3 · Hold a stable alignment and wait for the vent to cool.";
+  } else if (state.player.x < 850) {
+    state.tutorialStep = 4;
+    state.objective = "Viaduct stable · Jump onto it and reach the eastern survey platform.";
+  } else {
+    state.tutorialStep = 5;
+    state.screen = "complete";
+    state.objective = "Alignment Chamber complete.";
+    state.lastMessage = "Survey complete. The laser viaduct is stable.";
+  }
+}

@@ -9,6 +9,14 @@ function distanceTo(player, theodolite) {
 
 export function updateTheodolites(state, delta) {
   const { input, world } = state;
+  if (input.nextScopePressed && state.activeTheodoliteId) {
+    const activeIndex = world.theodolites.findIndex(({ id }) => id === state.activeTheodoliteId);
+    const next = world.theodolites[(activeIndex + 1) % world.theodolites.length];
+    state.activeTheodoliteId = next.id;
+    state.lastMessage = `Remote calibration selected: ${next.id} theodolite.`;
+  }
+  input.nextScopePressed = false;
+
   if (input.interactPressed) {
     if (state.activeTheodoliteId) {
       state.activeTheodoliteId = null;

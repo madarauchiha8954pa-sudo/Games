@@ -6,6 +6,7 @@ const KEY_MAP = new Map([
   ["w", "jump"],
   [" ", "jump"],
   ["e", "interact"],
+  ["q", "nextScope"],
 ]);
 
 export function bindInput(state, canvas) {
@@ -17,6 +18,9 @@ export function bindInput(state, canvas) {
     }
     if (action === "interact" && pressed && !state.input.interact) {
       state.input.interactPressed = true;
+    }
+    if (action === "nextScope" && pressed && !state.input.nextScope) {
+      state.input.nextScopePressed = true;
     }
     state.input[action] = pressed;
     if (action === "jump" || action === "aimLeft" || action === "aimRight") {

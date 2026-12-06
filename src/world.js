@@ -11,8 +11,8 @@ export function createWorld() {
     ],
     chasms: [{ x: 385, width: 190 }],
     theodolites: [
-      { id: "west", x: 350, y: 390, angle: 0, targetAngle: 0, polarity: "positive" },
-      { id: "east", x: 610, y: 390, angle: Math.PI, targetAngle: Math.PI, polarity: "negative" },
+      { id: "west", x: 350, y: 390, angle: 0.28, targetAngle: 0, polarity: "positive" },
+      { id: "east", x: 610, y: 390, angle: Math.PI - 0.24, targetAngle: Math.PI, polarity: "negative" },
     ],
     blocks: [
       { id: "amber", polarity: "positive", x: 244, y: 408, width: 24, height: 22, pairedWith: null, locked: false },

@@ -7,6 +7,7 @@ import { updateTheodolites } from "./theodolite.js";
 import { updateBlocks } from "./blocks.js";
 import { updateBridges } from "./bridges.js";
 import { updateHazards } from "./hazards.js";
+import { updateTutorial } from "./tutorial.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
@@ -25,13 +26,17 @@ let previousTime = 0;
 function frame(timestamp) {
   const delta = Math.min((timestamp - previousTime) / 1000 || 0, 0.05);
   previousTime = timestamp;
-  state.elapsed += delta;
-  updatePlayer(state, delta);
-  updateBlocks(state);
-  updateTheodolites(state, delta);
-  updateBridges(state);
-  updateHazards(state, delta);
+  if (state.screen !== "complete") {
+    state.elapsed += delta;
+    updatePlayer(state, delta);
+    updateBlocks(state);
+    updateTheodolites(state, delta);
+    updateBridges(state);
+    updateHazards(state, delta);
+    updateTutorial(state);
+  }
   drawScene(context, state);
+  objective.textContent = state.objective;
   status.textContent = state.lastMessage;
   levelLabel.textContent = "LEVEL 1 · THE ALIGNMENT CHAMBER";
   requestAnimationFrame(frame);

@@ -227,4 +227,16 @@ export function drawScene(context, state) {
     context.fillStyle = "#a9f5d1";
     context.fillText(`VIADUCT STABILITY ${bridge.stability}%`, 28, 112);
   }
+  if (state.screen === "complete") {
+    context.fillStyle = "rgba(15, 11, 16, 0.76)";
+    context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    context.textAlign = "center";
+    context.fillStyle = "#ffca88";
+    context.font = "bold 34px Segoe UI, sans-serif";
+    context.fillText("CHAMBER SURVEY COMPLETE", CANVAS_WIDTH / 2, 238);
+    context.fillStyle = "#f7e9d8";
+    context.font = "18px Segoe UI, sans-serif";
+    context.fillText("The stable viaduct connects both platforms.", CANVAS_WIDTH / 2, 274);
+    context.textAlign = "left";
+  }
 }
