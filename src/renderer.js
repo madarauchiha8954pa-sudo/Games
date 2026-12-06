@@ -130,6 +130,23 @@ function drawTheodolites(context, state) {
   }
 }
 
+function drawBlocks(context, state) {
+  for (const block of state.world.blocks) {
+    const positive = block.polarity === "positive";
+    const color = positive ? "#f5a647" : "#62d4ed";
+    context.fillStyle = block.locked ? "#a5e5c1" : color;
+    context.fillRect(block.x, block.y, block.width, block.height);
+    context.strokeStyle = "#1c1a20";
+    context.lineWidth = 2;
+    context.strokeRect(block.x + 3, block.y + 3, block.width - 6, block.height - 6);
+    context.fillStyle = "#1c1a20";
+    context.font = "bold 15px Segoe UI, sans-serif";
+    context.textAlign = "center";
+    context.fillText(positive ? "+" : "−", block.x + block.width / 2, block.y + 16);
+  }
+  context.textAlign = "left";
+}
+
 export function drawScene(context, state) {
   context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const elapsed = state.elapsed;
@@ -149,6 +166,7 @@ export function drawScene(context, state) {
   }
   for (const platform of world.platforms) drawPlatform(context, platform);
   drawTheodolites(context, state);
+  drawBlocks(context, state);
   drawPlayer(context, state.player);
   context.fillStyle = "#f3a342";
   context.font = "bold 18px Segoe UI, sans-serif";

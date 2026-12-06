@@ -4,6 +4,7 @@ import { createGameState } from "./state.js";
 import { createWorld } from "./world.js";
 import { updatePlayer } from "./physics.js";
 import { updateTheodolites } from "./theodolite.js";
+import { updateBlocks } from "./blocks.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
@@ -24,6 +25,7 @@ function frame(timestamp) {
   previousTime = timestamp;
   state.elapsed += delta;
   updatePlayer(state, delta);
+  updateBlocks(state);
   updateTheodolites(state, delta);
   drawScene(context, state);
   status.textContent = state.lastMessage;
