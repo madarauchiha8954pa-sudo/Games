@@ -33,6 +33,12 @@ body {
   margin-bottom: 14px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+}
+
 .eyebrow,
 .level-label {
   margin: 0;
@@ -61,7 +67,10 @@ h1 {
 }
 
 .level-select button,
-.completion-actions button {
+.completion-actions button,
+.selection-actions button,
+.screen-buttons button,
+.sound-toggle {
   padding: 8px 11px;
   border: 1px solid #63483f;
   border-radius: 6px;
@@ -72,10 +81,19 @@ h1 {
   cursor: pointer;
 }
 
+.sound-toggle {
+  font-size: 0.75rem;
+}
+
 .level-select button.is-active {
   border-color: #e7a36f;
   background: #3a2828;
   color: #ffd2a5;
+}
+
+.level-select button.is-complete:not(.is-active) {
+  border-color: #527b65;
+  color: #b6e8c9;
 }
 
 .level-select button:disabled {
@@ -84,7 +102,10 @@ h1 {
 }
 
 .level-select button:not(:disabled):hover,
-.completion-actions button:hover {
+.completion-actions button:hover,
+.selection-actions button:hover,
+.screen-buttons button:hover,
+.sound-toggle:hover {
   border-color: #ffc184;
 }
 
@@ -97,6 +118,55 @@ h1 {
   box-shadow: 0 18px 56px rgb(0 0 0 / 35%);
 }
 
+.screen-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(15 11 16 / 76%);
+}
+
+.screen-card {
+  width: min(100%, 460px);
+  padding: 28px;
+  border: 1px solid rgb(255 193 132 / 45%);
+  border-radius: 12px;
+  background: rgb(30 20 25 / 94%);
+  box-shadow: 0 16px 50px rgb(0 0 0 / 45%);
+  text-align: center;
+}
+
+.screen-card h2 {
+  margin: 8px 0 12px;
+  color: #ffd2a5;
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+}
+
+.screen-card > p:not(.eyebrow) {
+  color: #ead9c8;
+  line-height: 1.5;
+}
+
+.screen-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.screen-buttons button:first-child {
+  border-color: #c17b4e;
+  background: #593126;
+  color: #ffe0be;
+}
+
+button:focus-visible {
+  outline: 2px solid #ffd2a5;
+  outline-offset: 2px;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -106,6 +176,10 @@ h1 {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  margin-top: 10px;
+}
+
+.selection-actions {
   margin-top: 10px;
 }
 
@@ -182,6 +256,11 @@ kbd {
     align-items: start;
     flex-direction: column;
     gap: 8px;
+  }
+
+  .header-actions {
+    align-items: start;
+    flex-wrap: wrap;
   }
 
   .level-label {

@@ -7,13 +7,14 @@ import { updateAlignmentPuzzle } from "../src/alignment.js";
 import { updateHazards } from "../src/hazards.js";
 import { updateLevelFourObjective } from "../src/objectives.js";
 import { updatePlayer } from "../src/physics.js";
-import { loadLevel, markLevelComplete } from "../src/progression.js";
+import { loadLevel, loadProgress, markLevelComplete } from "../src/progression.js";
 import { createGameState } from "../src/state.js";
 import { createWorld } from "../src/world.js";
 
 function createLevelState(levelIndex) {
   const state = createGameState();
   state.levelIndex = levelIndex;
+  state.screen = "playing";
   state.world = createWorld(levelIndex);
   return state;
 }
@@ -50,7 +51,14 @@ function alignStage(world, order) {
   }
 }
 
-test("all three levels provide connected routes and their required mechanics", () => {
+test("new surveys open at the branded menu before gameplay starts", () => {
+  const state = createGameState();
+  assert.equal(state.screen, "menu");
+  assert.equal(state.progress.unlockedLevelIndex, 0);
+  assert.match(state.objective, /Begin a survey/);
+});
+
+test("all four levels provide connected routes and their required mechanics", () => {
   const chamber = createWorld(0);
   const crossing = createWorld(1);
   const caldera = createWorld(2);
@@ -294,6 +302,24 @@ test("level completion unlocks the next level and loading resets gameplay state"
   assert.equal(state.world.bridges.length, 2);
   assert.deepEqual(state.progress.completedLevels, [0]);
   assert.equal(state.screen, "playing");
+});
+
+test("unlocked levels persist and invalid saved progress is reported", () => {
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  };
+  const state = createLevelState(2);
+  state.progress.unlockedLevelIndex = 2;
+  markLevelComplete(state, 2, storage);
+  assert.deepEqual(loadProgress(storage), {
+    completedLevels: [2],
+    unlockedLevelIndex: 3,
+  });
+
+  values.set("magma-theodolite-progress", "{broken");
+  assert.throws(() => loadProgress(storage), /not valid JSON/);
 });
 
 test("player lands on the basalt floor without falling through it", () => {

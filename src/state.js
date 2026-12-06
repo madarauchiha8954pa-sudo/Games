@@ -1,9 +1,10 @@
 export function createGameState() {
   return {
     levelIndex: 0,
-    screen: "playing",
+    screen: "menu",
     elapsed: 0,
     lastMessage: "Inspect the chamber.",
+    objective: "Begin a survey or select an unlocked level.",
     player: {
       x: 90,
       y: 380,
@@ -30,6 +31,8 @@ export function createGameState() {
       constructPressed: false,
       aimLeft: false,
       aimRight: false,
+      pause: false,
+      pausePressed: false,
     },
     activeTheodoliteId: null,
     alignment: 0,

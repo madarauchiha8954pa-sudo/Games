@@ -1,12 +1,51 @@
 import { createWorld } from "./world.js";
 
-export function markLevelComplete(state, levelIndex) {
+const PROGRESS_STORAGE_KEY = "magma-theodolite-progress";
+
+function getProgressStorage(storage) {
+  if (storage) return storage;
+  return typeof window === "undefined" ? null : window.localStorage;
+}
+
+export function loadProgress(storage) {
+  const target = getProgressStorage(storage);
+  if (!target) return { completedLevels: [], unlockedLevelIndex: 0 };
+
+  const saved = target.getItem(PROGRESS_STORAGE_KEY);
+  if (saved === null) return { completedLevels: [], unlockedLevelIndex: 0 };
+
+  let progress;
+  try {
+    progress = JSON.parse(saved);
+  } catch (error) {
+    throw new Error("Saved Magma Theodolite progress is not valid JSON.", { cause: error });
+  }
+  const validLevels = Array.isArray(progress?.completedLevels)
+    && progress.completedLevels.every((level) => Number.isInteger(level) && level >= 0 && level <= 3);
+  if (!validLevels || !Number.isInteger(progress.unlockedLevelIndex)
+    || progress.unlockedLevelIndex < 0 || progress.unlockedLevelIndex > 3) {
+    throw new Error("Saved Magma Theodolite progress has an invalid format.");
+  }
+  return {
+    completedLevels: [...new Set(progress.completedLevels)],
+    unlockedLevelIndex: progress.unlockedLevelIndex,
+  };
+}
+
+function saveProgress(progress, storage) {
+  const target = getProgressStorage(storage);
+  if (!target) return;
+  target.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+}
+
+export function markLevelComplete(state, levelIndex, storage) {
   const completed = state.progress.completedLevels;
   if (!completed.includes(levelIndex)) completed.push(levelIndex);
   state.progress.unlockedLevelIndex = Math.max(
     state.progress.unlockedLevelIndex,
     Math.min(3, levelIndex + 1),
   );
+  saveProgress(state.progress, storage);
 }
 
 export function loadLevel(state, levelIndex) {

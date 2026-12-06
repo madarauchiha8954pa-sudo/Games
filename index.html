@@ -14,12 +14,16 @@
           <p class="eyebrow">VOLCANIC ENGINEERING PUZZLE</p>
           <h1>Magma Theodolite</h1>
         </div>
-        <p id="level-label" class="level-label">LEVEL 1 · THE ALIGNMENT CHAMBER</p>
+        <div class="header-actions">
+          <p id="level-label" class="level-label">LEVEL 1 · THE ALIGNMENT CHAMBER</p>
+          <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true">Sound: on</button>
+        </div>
       </header>
       <nav id="level-select" class="level-select" aria-label="Select level">
         <button type="button" data-level="0">01 · Alignment Chamber</button>
         <button type="button" data-level="1" disabled>02 · Volcanic Crossing</button>
         <button type="button" data-level="2" disabled>03 · Shattered Caldera</button>
+        <button type="button" data-level="3" disabled>04 · Core of Oblivion</button>
       </nav>
       <section class="game-frame" aria-label="Magma Theodolite game">
         <canvas id="game-canvas" width="960" height="540" aria-label="Volcanic puzzle game scene">
@@ -29,7 +33,32 @@
           <p id="objective" aria-live="polite">Calibrate both scopes, pair opposite polarities, and cross the viaduct.</p>
           <p id="status" aria-live="polite">Use the controls to begin.</p>
         </div>
+        <div id="main-menu" class="screen-overlay" hidden>
+          <div class="screen-card">
+            <p class="eyebrow">VOLCANIC ENGINEERING PUZZLE</p>
+            <h2>Magma Theodolite</h2>
+            <p>Align precision instruments, pair polarity blocks, and stabilize the volcanic routes.</p>
+            <div class="screen-buttons">
+              <button id="start-game" type="button">Start survey</button>
+              <button id="open-level-select" type="button">Select level</button>
+            </div>
+          </div>
+        </div>
+        <div id="pause-menu" class="screen-overlay" hidden>
+          <div class="screen-card">
+            <p class="eyebrow">SURVEY PAUSED</p>
+            <h2>Take a breath.</h2>
+            <div class="screen-buttons">
+              <button id="resume-game" type="button">Resume</button>
+              <button id="restart-level" type="button">Restart level</button>
+              <button id="main-menu-button" type="button">Main menu</button>
+            </div>
+          </div>
+        </div>
       </section>
+      <div id="selection-actions" class="selection-actions" hidden>
+        <button id="back-to-menu" type="button">Back to main menu</button>
+      </div>
       <div id="completion-actions" class="completion-actions" hidden>
         <p id="completion-message">Survey complete.</p>
         <button id="replay-level" type="button">Replay level</button>
@@ -44,6 +73,7 @@
         <span><kbd>Q</kbd> switch scope</span>
         <span><kbd>F</kbd> safe-zone checkpoint</span>
         <span><kbd>R</kbd> lock core viaduct</span>
+        <span><kbd>Esc</kbd> / <kbd>P</kbd> pause</span>
       </footer>
     </main>
     <script type="module" src="./src/main.js"></script>

@@ -1,3 +1,5 @@
+import { playFeedback } from "./audio.js";
+
 const KEY_MAP = new Map([
   ["a", "left"],
   ["arrowleft", "aimLeft"],
@@ -9,17 +11,30 @@ const KEY_MAP = new Map([
   ["q", "nextScope"],
   ["f", "safeZone"],
   ["r", "construct"],
+  ["escape", "pause"],
+  ["p", "pause"],
 ]);
 
 export function bindInput(state, canvas) {
   const setKey = (event, pressed) => {
     const action = KEY_MAP.get(event.key.toLowerCase());
     if (!action) return;
+    if (action === "pause") {
+      if (pressed && !state.input.pause) {
+        state.input.pausePressed = true;
+        playFeedback("confirm");
+      }
+      state.input.pause = pressed;
+      event.preventDefault();
+      return;
+    }
     if (action === "jump" && pressed && !state.input.jump) {
       state.input.jumpPressed = true;
+      playFeedback("jump");
     }
     if (action === "interact" && pressed && !state.input.interact) {
       state.input.interactPressed = true;
+      playFeedback("interact");
     }
     if (action === "nextScope" && pressed && !state.input.nextScope) {
       state.input.nextScopePressed = true;
@@ -29,6 +44,7 @@ export function bindInput(state, canvas) {
     }
     if (action === "construct" && pressed && !state.input.construct) {
       state.input.constructPressed = true;
+      playFeedback("construct");
     }
     state.input[action] = pressed;
     if (action === "jump" || action === "aimLeft" || action === "aimRight") {
