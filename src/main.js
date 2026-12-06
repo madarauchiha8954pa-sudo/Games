@@ -10,6 +10,7 @@ import { updateHazards } from "./hazards.js";
 import { updateTutorial } from "./tutorial.js";
 import { updateLevelThreeObjective, updateLevelTwoObjective } from "./objectives.js";
 import { updateCaldera } from "./caldera.js";
+import { loadLevel } from "./progression.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
@@ -20,9 +21,27 @@ state.world = createWorld(state.levelIndex);
 const objective = document.querySelector("#objective");
 const status = document.querySelector("#status");
 const levelLabel = document.querySelector("#level-label");
-if (!objective || !status || !levelLabel) throw new Error("The game interface is incomplete.");
+const levelButtons = [...document.querySelectorAll("[data-level]")];
+const completionActions = document.querySelector("#completion-actions");
+const completionMessage = document.querySelector("#completion-message");
+const replayButton = document.querySelector("#replay-level");
+const nextButton = document.querySelector("#next-level");
+if (!objective || !status || !levelLabel || !completionActions || !completionMessage || !replayButton || !nextButton) {
+  throw new Error("The game interface is incomplete.");
+}
 
 bindInput(state, canvas);
+for (const button of levelButtons) {
+  button.addEventListener("click", () => {
+    const levelIndex = Number(button.dataset.level);
+    if (levelIndex <= state.progress.unlockedLevelIndex) loadLevel(state, levelIndex);
+  });
+}
+replayButton.addEventListener("click", () => loadLevel(state, state.levelIndex));
+nextButton.addEventListener("click", () => {
+  const nextLevel = state.levelIndex + 1;
+  if (nextLevel <= state.progress.unlockedLevelIndex && nextLevel < 3) loadLevel(state, nextLevel);
+});
 let previousTime = 0;
 
 function frame(timestamp) {
@@ -48,6 +67,16 @@ function frame(timestamp) {
     "LEVEL 2 · THE VOLCANIC CROSSING",
     "LEVEL 3 · THE SHATTERED CALDERA",
   ][state.levelIndex];
+  for (const button of levelButtons) {
+    const levelIndex = Number(button.dataset.level);
+    button.disabled = levelIndex > state.progress.unlockedLevelIndex;
+    button.classList.toggle("is-active", levelIndex === state.levelIndex);
+    if (levelIndex === state.levelIndex) button.setAttribute("aria-current", "step");
+    else button.removeAttribute("aria-current");
+  }
+  completionActions.hidden = state.screen !== "complete";
+  completionMessage.textContent = `${levelLabel.textContent} survey complete.`;
+  nextButton.hidden = state.levelIndex >= 2 || state.levelIndex + 1 > state.progress.unlockedLevelIndex;
   requestAnimationFrame(frame);
 }
 

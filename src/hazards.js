@@ -21,6 +21,12 @@ function touches(left, right) {
 function resetPlayer(state, reason) {
   const { player, world } = state;
   if (player.invulnerability > 0) return;
+  const carriedBlock = world.blocks.find(({ id }) => id === state.carriedBlockId);
+  if (carriedBlock) {
+    carriedBlock.x = world.spawn.x;
+    carriedBlock.y = world.floorY - carriedBlock.height;
+  }
+  state.carriedBlockId = null;
   player.x = world.spawn.x;
   player.y = world.spawn.y;
   player.vx = 0;
@@ -50,7 +56,10 @@ export function updateHazards(state, delta) {
     && bounds.y + bounds.height >= zone.y - 20
   ));
   if (safeZone) return;
-  const vent = world.vents.find((item) => item.phase === "active" && touches(bounds, item));
+  const vent = world.vents.find((item) => (
+    item.phase === "active"
+    && touches(bounds, { x: item.x, y: item.y - 64, width: item.width, height: 64 })
+  ));
   if (vent) {
     resetPlayer(state, "A basalt vent erupted beneath you. Regroup at the safe ledge.");
     return;

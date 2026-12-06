@@ -16,6 +16,11 @@
         </div>
         <p id="level-label" class="level-label">LEVEL 1 · THE ALIGNMENT CHAMBER</p>
       </header>
+      <nav id="level-select" class="level-select" aria-label="Select level">
+        <button type="button" data-level="0">01 · Alignment Chamber</button>
+        <button type="button" data-level="1" disabled>02 · Volcanic Crossing</button>
+        <button type="button" data-level="2" disabled>03 · Shattered Caldera</button>
+      </nav>
       <section class="game-frame" aria-label="Magma Theodolite game">
         <canvas id="game-canvas" width="960" height="540" aria-label="Volcanic puzzle game scene">
           Your browser does not support HTML Canvas.
@@ -25,6 +30,11 @@
           <p id="status" aria-live="polite">Use the controls to begin.</p>
         </div>
       </section>
+      <div id="completion-actions" class="completion-actions" hidden>
+        <p id="completion-message">Survey complete.</p>
+        <button id="replay-level" type="button">Replay level</button>
+        <button id="next-level" type="button">Continue</button>
+      </div>
       <footer class="controls">
         <span><kbd>A</kbd><kbd>D</kbd> move</span>
         <span><kbd>W</kbd> / <kbd>Space</kbd> jump</span>

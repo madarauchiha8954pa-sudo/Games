@@ -65,6 +65,12 @@ export function updatePlayer(state, delta) {
   resolveVertical(player, platforms, previousY);
 
   if (player.y > world.height + 40) {
+    const carriedBlock = world.blocks.find(({ id }) => id === state.carriedBlockId);
+    if (carriedBlock) {
+      carriedBlock.x = world.spawn.x;
+      carriedBlock.y = world.floorY - carriedBlock.height;
+    }
+    state.carriedBlockId = null;
     player.x = world.spawn.x;
     player.y = world.spawn.y;
     player.vx = 0;

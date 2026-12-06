@@ -251,14 +251,16 @@ export function drawScene(context, state) {
   context.fillText(`${levelNames[state.levelIndex]} · Level ${state.levelIndex + 1}`, 28, 66);
   context.fillStyle = state.isAligned ? "#8ff1bc" : "#f2c38f";
   context.fillText(`ALIGNMENT ${Math.round(state.alignment * 100)}%`, 28, 90);
+  context.fillStyle = "#f5d6b8";
+  context.fillText(`HEALTH ${"●".repeat(state.player.health)}${"○".repeat(3 - state.player.health)}`, 28, 112);
   const bridge = world.bridges.find((item) => item.active);
   if (bridge) {
     context.fillStyle = "#a9f5d1";
-    context.fillText(`VIADUCT STABILITY ${bridge.stability}%`, 28, 112);
+    context.fillText(`VIADUCT STABILITY ${bridge.stability}%`, 28, 134);
   }
   if (state.alignmentObstructed) {
     context.fillStyle = "#ffb66d";
-    context.fillText("LASER PATH OBSTRUCTED", 28, 134);
+    context.fillText("LASER PATH OBSTRUCTED", 28, 156);
   }
   if (state.screen === "complete") {
     context.fillStyle = "rgba(15, 11, 16, 0.76)";

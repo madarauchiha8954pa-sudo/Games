@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { updateBridges } from "../src/bridges.js";
+import { updateCaldera } from "../src/caldera.js";
+import { updateHazards } from "../src/hazards.js";
+import { updatePlayer } from "../src/physics.js";
+import { loadLevel, markLevelComplete } from "../src/progression.js";
+import { createGameState } from "../src/state.js";
+import { createWorld } from "../src/world.js";
+
+function createLevelState(levelIndex) {
+  const state = createGameState();
+  state.levelIndex = levelIndex;
+  state.world = createWorld(levelIndex);
+  return state;
+}
+
+test("all three levels provide connected routes and their required mechanics", () => {
+  const chamber = createWorld(0);
+  const crossing = createWorld(1);
+  const caldera = createWorld(2);
+
+  assert.equal(chamber.bridges.length, 1);
+  assert.equal(crossing.bridges.length, 2);
+  assert.equal(crossing.blocks.length, 4);
+  assert.equal(crossing.vents.some((vent) => vent.travel > 0), true);
+  assert.equal(caldera.bridges.length, 3);
+  assert.equal(caldera.rotatingPlatforms.length, 3);
+  assert.equal(caldera.safeZones.length, 4);
+  assert.equal(caldera.alignmentObstacles.length, 3);
+});
+
+test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () => {
+  const state = createLevelState(0);
+  state.isAligned = true;
+  state.alignment = 1;
+  for (const block of state.world.blocks) {
+    block.locked = true;
+    block.pairedWith = "paired";
+  }
+
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].active, true);
+
+  state.isAligned = false;
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].active, false);
+
+  state.isAligned = true;
+  state.world.vents[0].phase = "active";
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].active, false);
+});
+
+test("vent warnings precede eruptions", () => {
+  const state = createLevelState(0);
+  state.elapsed = 24;
+  updateHazards(state, 0);
+  assert.equal(state.world.vents[0].phase, "warning");
+
+  state.elapsed = 27;
+  updateHazards(state, 0);
+  assert.equal(state.world.vents[0].phase, "active");
+});
+
+test("an active vent resets the player and applies damage", () => {
+  const state = createLevelState(0);
+  state.elapsed = 27;
+  state.player.x = 160;
+  state.player.y = 388;
+  updateHazards(state, 0);
+
+  assert.equal(state.player.health, 2);
+  assert.equal(state.player.x, state.world.spawn.x);
+});
+
+test("caldera shutters block lasers until their opening window", () => {
+  const state = createLevelState(2);
+  state.angleAligned = true;
+  state.elapsed = 0;
+  updateCaldera(state);
+  assert.equal(state.alignmentObstructed, true);
+  assert.equal(state.isAligned, false);
+
+  const initialAngle = state.world.rotatingPlatforms[0].angle;
+  state.elapsed = 12;
+  updateCaldera(state);
+  assert.equal(state.alignmentObstructed, false);
+  assert.equal(state.isAligned, true);
+
+  state.elapsed = 13;
+  updateCaldera(state);
+  assert.notEqual(state.world.rotatingPlatforms[0].angle, initialAngle);
+});
+
+test("level completion unlocks the next level and loading resets gameplay state", () => {
+  const state = createLevelState(0);
+  assert.throws(() => loadLevel(state, 1), /still locked/);
+
+  markLevelComplete(state, 0);
+  loadLevel(state, 1);
+  assert.equal(state.levelIndex, 1);
+  assert.equal(state.world.bridges.length, 2);
+  assert.deepEqual(state.progress.completedLevels, [0]);
+  assert.equal(state.screen, "playing");
+});
+
+test("player lands on the basalt floor without falling through it", () => {
+  const state = createLevelState(0);
+  for (let frame = 0; frame < 20; frame += 1) updatePlayer(state, 0.05);
+
+  assert.equal(state.player.grounded, true);
+  assert.equal(state.player.y + state.player.height, state.world.floorY);
+});

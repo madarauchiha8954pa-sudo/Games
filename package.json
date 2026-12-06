@@ -1,0 +1,8 @@
+{
+  "name": "magma-theodolite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
