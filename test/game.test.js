@@ -220,11 +220,38 @@ test("each core viaduct validates only its assigned polarity circuit", () => {
 
 test("core bridge network connectivity requires every ordered segment", () => {
   const world = createWorld(3);
-  for (const bridge of world.bridges) bridge.active = true;
+  for (const bridge of world.bridges) {
+    bridge.active = true;
+    bridge.complete = true;
+  }
   assert.equal(isBridgeNetworkConnected(world), true);
 
   world.bridges[2].fromNode = "disconnected-shelf";
   assert.equal(isBridgeNetworkConnected(world), false);
+});
+
+test("core exit unlocks only after the network is complete and finishes the game", () => {
+  const state = createLevelState(3);
+  updateLevelFourObjective(state);
+  assert.equal(state.world.exit.locked, true);
+
+  for (const bridge of state.world.bridges) {
+    bridge.active = true;
+    bridge.complete = true;
+  }
+  updateLevelFourObjective(state);
+  assert.equal(state.world.exit.locked, false);
+  assert.equal(state.screen, "playing");
+
+  state.player.x = state.world.exit.x;
+  state.player.y = state.world.exit.y;
+  updateLevelFourObjective(state);
+  assert.equal(state.screen, "complete");
+  assert.equal(state.gameWon, true);
+  assert.equal(state.progress.unlockedLevelIndex, 3);
+
+  loadLevel(state, 0);
+  assert.equal(state.gameWon, false);
 });
 
 test("core bridge commissioning follows its ordered circuit and control point", () => {

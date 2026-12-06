@@ -49,6 +49,31 @@ export function updateLevelThreeObjective(state) {
 export function updateLevelFourObjective(state) {
   if (state.screen === "complete") return;
   const { world } = state;
+  const networkConnected = isBridgeNetworkConnected(world);
+  world.exit.locked = !networkConnected;
+  if (networkConnected) {
+    state.objective = "All core viaducts registered. Reach the unlocked volcanic exit.";
+    const playerBounds = {
+      x: state.player.x,
+      y: state.player.y,
+      width: state.player.width,
+      height: state.player.height,
+    };
+    const touchingExit = playerBounds.x < world.exit.x + world.exit.width
+      && playerBounds.x + playerBounds.width > world.exit.x
+      && playerBounds.y < world.exit.y + world.exit.height
+      && playerBounds.y + playerBounds.height > world.exit.y;
+    if (touchingExit) {
+      state.screen = "complete";
+      state.gameWon = true;
+      state.endingStartedAt = state.elapsed;
+      state.objective = "Magma Theodolite · Core of Oblivion stabilized.";
+      state.lastMessage = "The volcanic core is stable. The survey is complete.";
+      markLevelComplete(state, 3);
+    }
+    return;
+  }
+
   const order = world.bridgeProgress.nextOrder;
   const bridge = world.bridges.find((item) => item.sequenceOrder === order);
   const completeCount = world.bridgeProgress.completedIds.length;
@@ -70,7 +95,4 @@ export function updateLevelFourObjective(state) {
     state.objective = `${order} / 4 · At the control point, press R to lock viaduct ${order}.`;
   }
 
-  if (isBridgeNetworkConnected(world)) {
-    state.objective = "All core viaducts registered. The volcanic exit can be reached.";
-  }
 }

@@ -31,7 +31,8 @@ const completionActions = document.querySelector("#completion-actions");
 const completionMessage = document.querySelector("#completion-message");
 const replayButton = document.querySelector("#replay-level");
 const nextButton = document.querySelector("#next-level");
-if (!objective || !status || !levelLabel || !completionActions || !completionMessage || !replayButton || !nextButton) {
+const returnToLevelsButton = document.querySelector("#return-to-levels");
+if (!objective || !status || !levelLabel || !completionActions || !completionMessage || !replayButton || !nextButton || !returnToLevelsButton) {
   throw new Error("The game interface is incomplete.");
 }
 
@@ -45,14 +46,19 @@ for (const button of levelButtons) {
 replayButton.addEventListener("click", () => loadLevel(state, state.levelIndex));
 nextButton.addEventListener("click", () => {
   const nextLevel = state.levelIndex + 1;
-  if (nextLevel <= state.progress.unlockedLevelIndex && nextLevel < 3) loadLevel(state, nextLevel);
+  if (nextLevel <= state.progress.unlockedLevelIndex && nextLevel < 4) loadLevel(state, nextLevel);
+});
+returnToLevelsButton.addEventListener("click", () => {
+  state.screen = "levelSelect";
+  state.lastMessage = "Choose an unlocked level from the level list.";
 });
 let previousTime = 0;
 
 function frame(timestamp) {
   const delta = Math.min((timestamp - previousTime) / 1000 || 0, 0.05);
   previousTime = timestamp;
-  if (state.screen !== "complete") {
+  state.renderElapsed = timestamp / 1000;
+  if (state.screen === "playing") {
     state.elapsed += delta;
     updateTheodolites(state, delta);
     updateCaldera(state);
@@ -73,6 +79,7 @@ function frame(timestamp) {
     "LEVEL 1 · THE ALIGNMENT CHAMBER",
     "LEVEL 2 · THE VOLCANIC CROSSING",
     "LEVEL 3 · THE SHATTERED CALDERA",
+    "LEVEL 4 · THE CORE OF OBLIVION",
   ][state.levelIndex];
   for (const button of levelButtons) {
     const levelIndex = Number(button.dataset.level);
@@ -83,7 +90,7 @@ function frame(timestamp) {
   }
   completionActions.hidden = state.screen !== "complete";
   completionMessage.textContent = `${levelLabel.textContent} survey complete.`;
-  nextButton.hidden = state.levelIndex >= 2 || state.levelIndex + 1 > state.progress.unlockedLevelIndex;
+  nextButton.hidden = state.levelIndex >= 3 || state.levelIndex + 1 > state.progress.unlockedLevelIndex;
   requestAnimationFrame(frame);
 }
 

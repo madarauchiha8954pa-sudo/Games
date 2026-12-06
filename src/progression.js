@@ -5,12 +5,12 @@ export function markLevelComplete(state, levelIndex) {
   if (!completed.includes(levelIndex)) completed.push(levelIndex);
   state.progress.unlockedLevelIndex = Math.max(
     state.progress.unlockedLevelIndex,
-    Math.min(2, levelIndex + 1),
+    Math.min(3, levelIndex + 1),
   );
 }
 
 export function loadLevel(state, levelIndex) {
-  if (!Number.isInteger(levelIndex) || levelIndex < 0 || levelIndex > 2) {
+  if (!Number.isInteger(levelIndex) || levelIndex < 0 || levelIndex > 3) {
     throw new RangeError(`Unknown level index: ${levelIndex}`);
   }
   if (levelIndex > state.progress.unlockedLevelIndex) {
@@ -29,6 +29,8 @@ export function loadLevel(state, levelIndex) {
   for (const action of Object.keys(state.input)) state.input[action] = false;
   state.elapsed = 0;
   state.screen = "playing";
+  state.gameWon = false;
+  state.endingStartedAt = null;
   state.activeTheodoliteId = null;
   state.carriedBlockId = null;
   state.alignment = 0;

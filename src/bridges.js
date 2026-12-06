@@ -130,7 +130,9 @@ export function isBridgeNetworkConnected(world) {
     }
   }
   return reachable.has(network.exitNode)
-    && world.bridges.every((bridge) => bridge.active);
+    && world.bridges.every((bridge) => (
+      bridge.active && (bridge.sequenceOrder === undefined || bridge.complete)
+    ));
 }
 
 export function activeBridgePlatforms(world) {

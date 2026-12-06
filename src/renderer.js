@@ -367,6 +367,39 @@ function drawBridges(context, state) {
   }
 }
 
+function drawCoreExit(context, world, elapsed) {
+  if (!world.exit) return;
+  const exit = world.exit;
+  const centerX = exit.x + exit.width / 2;
+  const centerY = exit.y + exit.height / 2;
+  context.save();
+  context.fillStyle = exit.locked ? "rgba(140, 50, 45, 0.3)" : "rgba(255, 170, 72, 0.3)";
+  context.shadowColor = exit.locked ? "#e45d4e" : "#ff9d49";
+  context.shadowBlur = exit.locked ? 8 : 20 + Math.sin(elapsed * 4) * 5;
+  context.beginPath();
+  context.ellipse(centerX, centerY, exit.width / 2 + 5, exit.height / 2 + 5, 0, 0, Math.PI * 2);
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = exit.locked ? "#d76756" : "#ffd79c";
+  context.lineWidth = 4;
+  context.beginPath();
+  context.ellipse(centerX, centerY, exit.width / 2, exit.height / 2, 0, 0, Math.PI * 2);
+  context.stroke();
+  context.fillStyle = exit.locked ? "#462d39" : "rgba(255, 178, 80, 0.7)";
+  context.fill();
+  if (exit.locked) {
+    context.strokeStyle = "#301e2b";
+    context.lineWidth = 4;
+    context.beginPath();
+    context.moveTo(exit.x + 5, exit.y + 8);
+    context.lineTo(exit.x + exit.width - 5, exit.y + exit.height - 8);
+    context.moveTo(exit.x + exit.width - 5, exit.y + 8);
+    context.lineTo(exit.x + 5, exit.y + exit.height - 8);
+    context.stroke();
+  }
+  context.restore();
+}
+
 export function drawScene(context, state) {
   context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
@@ -399,6 +432,7 @@ export function drawScene(context, state) {
   drawVents(context, world, elapsed);
   drawCalderaFeatures(context, world, elapsed);
   drawBridges(context, state);
+  drawCoreExit(context, world, state.renderElapsed ?? elapsed);
   drawTheodolites(context, state);
   drawBlocks(context, state);
   drawPlayer(context, state.player);
@@ -478,16 +512,33 @@ export function drawScene(context, state) {
     context.textAlign = "center";
     context.fillStyle = "#ffca88";
     context.font = "bold 34px Segoe UI, sans-serif";
-    context.fillText("SURVEY COMPLETE", CANVAS_WIDTH / 2, 238);
+    context.fillText(state.gameWon ? "MAGMA THEODOLITE" : "SURVEY COMPLETE", CANVAS_WIDTH / 2, 238);
 
     context.fillStyle = "#f7e9d8";
     context.font = "18px Segoe UI, sans-serif";
     context.fillText(
-      `${levelNames[state.levelIndex]} connected by stable viaducts.`,
+      state.gameWon
+        ? "THE CORE OF OBLIVION IS STABLE"
+        : `${levelNames[state.levelIndex]} connected by stable viaducts.`,
       CANVAS_WIDTH / 2,
       274
     );
+    if (state.gameWon) {
+      context.fillStyle = `rgba(255, 190, 110, ${0.5 + Math.sin((state.renderElapsed ?? elapsed) * 5) * 0.25})`;
+      context.font = "bold 13px Segoe UI, sans-serif";
+      context.fillText("VOLCANIC SURVEY COMPLETE", CANVAS_WIDTH / 2, 306);
+    }
 
+    context.textAlign = "left";
+  }
+
+  if (state.screen === "levelSelect") {
+    context.fillStyle = "rgba(15, 11, 16, 0.72)";
+    context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    context.textAlign = "center";
+    context.fillStyle = "#ffca88";
+    context.font = "bold 30px Segoe UI, sans-serif";
+    context.fillText("SELECT AN UNLOCKED LEVEL ABOVE", CANVAS_WIDTH / 2, 266);
     context.textAlign = "left";
   }
 }
