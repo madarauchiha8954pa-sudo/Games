@@ -1,3 +1,4 @@
+
 function createLevelTwoWorld() {
   return {
     width: 960,
@@ -10,7 +11,10 @@ function createLevelTwoWorld() {
       { x: 70, y: 354, width: 95, height: 16, kind: "ledge" },
       { x: 760, y: 354, width: 95, height: 16, kind: "ledge" },
     ],
-    chasms: [{ x: 285, width: 155 }, { x: 520, width: 155 }],
+    chasms: [
+      { x: 285, width: 155 },
+      { x: 520, width: 155 },
+    ],
     theodolites: [
       { id: "crossing-west", side: "west", partnerId: "crossing-midwest", x: 252, y: 390, angle: 0.19, targetAngle: 0, polarity: "positive" },
       { id: "crossing-midwest", side: "east", partnerId: "crossing-west", x: 456, y: 390, angle: Math.PI - 0.16, targetAngle: Math.PI, polarity: "negative" },
@@ -86,7 +90,11 @@ function createLevelThreeWorld() {
       { x: 30, y: 354, width: 76, height: 16, kind: "ledge" },
       { x: 848, y: 354, width: 74, height: 16, kind: "ledge" },
     ],
-    chasms: [{ x: 210, width: 140 }, { x: 430, width: 135 }, { x: 645, width: 175 }],
+    chasms: [
+      { x: 210, width: 140 },
+      { x: 430, width: 135 },
+      { x: 645, width: 175 },
+    ],
     theodolites: [
       { id: "caldera-west-1", side: "west", partnerId: "caldera-east-1", x: 188, y: 390, angle: 0.21, targetAngle: 0, polarity: "positive" },
       { id: "caldera-east-1", side: "east", partnerId: "caldera-west-1", x: 367, y: 390, angle: Math.PI - 0.2, targetAngle: Math.PI, polarity: "negative" },
@@ -171,6 +179,7 @@ function createLevelThreeWorld() {
 export function createWorld(levelIndex = 0) {
   if (levelIndex === 1) return createLevelTwoWorld();
   if (levelIndex === 2) return createLevelThreeWorld();
+
   return {
     width: 960,
     height: 540,

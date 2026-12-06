@@ -1,3 +1,4 @@
+
 export const CANVAS_WIDTH = 960;
 export const CANVAS_HEIGHT = 540;
 
@@ -45,6 +46,7 @@ function drawLava(context, chasm, elapsed) {
   context.fillStyle = lava;
   context.fillRect(chasm.x, top, chasm.width, CANVAS_HEIGHT - top);
   context.fillStyle = "rgba(255, 206, 100, 0.4)";
+
   for (let i = 0; i < 5; i += 1) {
     const x = chasm.x + ((i * 47 + elapsed * 18) % chasm.width);
     const y = top + 18 + Math.sin(elapsed * 2 + i) * 6;
@@ -61,6 +63,7 @@ function drawPlatform(context, platform) {
   context.fillStyle = platform.kind === "ledge" ? "#938075" : "#776254";
   context.fillRect(x, y, width, 7);
   context.fillStyle = "#493c3c";
+
   for (let mark = x + 24; mark < x + width; mark += 68) {
     context.beginPath();
     context.moveTo(mark, y + 7);
@@ -78,13 +81,21 @@ function drawVents(context, world, elapsed) {
       : vent.phase === "warning"
         ? "#ffd46e"
         : "#66565a";
+
     context.fillStyle = "#252127";
     context.fillRect(vent.x - 4, vent.y - 5, vent.width + 8, 12);
     context.fillStyle = color;
     context.fillRect(vent.x, vent.y - 4, vent.width, 6);
+
     if (vent.phase === "warning" || vent.phase === "active") {
-      const height = vent.phase === "active" ? 62 + Math.sin(elapsed * 17) * 9 : 18;
-      context.fillStyle = vent.phase === "active" ? "rgba(255, 104, 35, 0.78)" : "rgba(255, 212, 110, 0.5)";
+      const height = vent.phase === "active"
+        ? 62 + Math.sin(elapsed * 17) * 9
+        : 18;
+
+      context.fillStyle = vent.phase === "active"
+        ? "rgba(255, 104, 35, 0.78)"
+        : "rgba(255, 212, 110, 0.5)";
+
       context.beginPath();
       context.moveTo(vent.x + 5, vent.y - 5);
       context.lineTo(vent.x + vent.width / 2, vent.y - height);
@@ -103,29 +114,66 @@ function drawCalderaFeatures(context, world) {
     context.font = "bold 9px Segoe UI, sans-serif";
     context.fillText(zone.label, zone.x, zone.y - 7);
   }
+
   for (const platform of world.rotatingPlatforms) {
     context.save();
-    context.translate(platform.x + platform.width / 2, platform.y + platform.height / 2);
+    context.translate(
+      platform.x + platform.width / 2,
+      platform.y + platform.height / 2
+    );
     context.rotate(platform.angle);
     context.fillStyle = "#877667";
-    context.fillRect(-platform.width / 2, -platform.height / 2, platform.width, platform.height);
+    context.fillRect(
+      -platform.width / 2,
+      -platform.height / 2,
+      platform.width,
+      platform.height
+    );
     context.fillStyle = "#c1a68b";
-    context.fillRect(-platform.width / 2, -platform.height / 2, platform.width, 3);
+    context.fillRect(
+      -platform.width / 2,
+      -platform.height / 2,
+      platform.width,
+      3
+    );
     context.restore();
   }
+
   for (const obstacle of world.alignmentObstacles) {
     context.fillStyle = obstacle.blocking ? "#352e34" : "#477f70";
-    context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    context.fillRect(
+      obstacle.x,
+      obstacle.y,
+      obstacle.width,
+      obstacle.height
+    );
     context.fillStyle = obstacle.blocking ? "#a36a4e" : "#8ce1b7";
-    context.fillRect(obstacle.x + 4, obstacle.y + 4, obstacle.width - 8, obstacle.height - 8);
+    context.fillRect(
+      obstacle.x + 4,
+      obstacle.y + 4,
+      obstacle.width - 8,
+      obstacle.height - 8
+    );
   }
 }
 
 function drawPlayer(context, player) {
-  if (player.invulnerability > 0 && Math.floor(player.invulnerability * 12) % 2 === 0) return;
+  if (
+    player.invulnerability > 0 &&
+    Math.floor(player.invulnerability * 12) % 2 === 0
+  ) return;
+
   context.fillStyle = "rgba(12, 9, 12, 0.34)";
   context.beginPath();
-  context.ellipse(player.x + player.width / 2, player.y + player.height + 2, 16, 5, 0, 0, Math.PI * 2);
+  context.ellipse(
+    player.x + player.width / 2,
+    player.y + player.height + 2,
+    16,
+    5,
+    0,
+    0,
+    Math.PI * 2
+  );
   context.fill();
 
   context.fillStyle = "#e9c7a2";
@@ -144,12 +192,18 @@ function drawPlayer(context, player) {
 
 function drawTheodolites(context, state) {
   for (const scope of state.world.theodolites) {
-    const partner = state.world.theodolites.find(({ id }) => id === scope.partnerId);
+    const partner = state.world.theodolites.find(
+      ({ id }) => id === scope.partnerId
+    );
+
     const beamLength = 420;
     const endX = partner?.x ?? scope.x + Math.cos(scope.angle) * beamLength;
     const endY = partner?.y ?? scope.y + Math.sin(scope.angle) * beamLength;
+
     context.save();
-    context.strokeStyle = state.isAligned ? "rgba(120, 255, 190, 0.82)" : "rgba(255, 183, 91, 0.62)";
+    context.strokeStyle = state.isAligned
+      ? "rgba(120, 255, 190, 0.82)"
+      : "rgba(255, 183, 91, 0.62)";
     context.lineWidth = state.isAligned ? 3 : 2;
     context.setLineDash([12, 8]);
     context.beginPath();
@@ -164,11 +218,15 @@ function drawTheodolites(context, state) {
     context.beginPath();
     context.arc(scope.x, scope.y - 1, 7, 0, Math.PI * 2);
     context.fill();
+
     context.strokeStyle = "#d1b995";
     context.lineWidth = 3;
     context.beginPath();
     context.moveTo(scope.x, scope.y - 1);
-    context.lineTo(scope.x + Math.cos(scope.angle) * 17, scope.y + Math.sin(scope.angle) * 17 - 1);
+    context.lineTo(
+      scope.x + Math.cos(scope.angle) * 17,
+      scope.y + Math.sin(scope.angle) * 17 - 1
+    );
     context.stroke();
 
     if (state.activeTheodoliteId === scope.id) {
@@ -178,6 +236,7 @@ function drawTheodolites(context, state) {
       context.arc(scope.x, scope.y - 1, 19, 0, Math.PI * 2);
       context.stroke();
     }
+
     context.restore();
   }
 }
@@ -186,22 +245,35 @@ function drawBlocks(context, state) {
   for (const block of state.world.blocks) {
     const positive = block.polarity === "positive";
     const color = positive ? "#f5a647" : "#62d4ed";
+
     context.fillStyle = block.locked ? "#a5e5c1" : color;
     context.fillRect(block.x, block.y, block.width, block.height);
     context.strokeStyle = "#1c1a20";
     context.lineWidth = 2;
-    context.strokeRect(block.x + 3, block.y + 3, block.width - 6, block.height - 6);
+    context.strokeRect(
+      block.x + 3,
+      block.y + 3,
+      block.width - 6,
+      block.height - 6
+    );
+
     context.fillStyle = "#1c1a20";
     context.font = "bold 15px Segoe UI, sans-serif";
     context.textAlign = "center";
-    context.fillText(positive ? "+" : "−", block.x + block.width / 2, block.y + 16);
+    context.fillText(
+      positive ? "+" : "−",
+      block.x + block.width / 2,
+      block.y + 16
+    );
   }
+
   context.textAlign = "left";
 }
 
 function drawBridges(context, state) {
   for (const bridge of state.world.bridges) {
     if (!bridge.active) continue;
+
     context.save();
     context.shadowColor = "#79e9ed";
     context.shadowBlur = 18;
@@ -211,19 +283,31 @@ function drawBridges(context, state) {
     context.fillStyle = "#c5ffff";
     context.fillRect(bridge.x, bridge.y, bridge.width, 4);
     context.fillStyle = "#408f9b";
-    for (let x = bridge.x + 12; x < bridge.x + bridge.width; x += 24) {
+
+    for (
+      let x = bridge.x + 12;
+      x < bridge.x + bridge.width;
+      x += 24
+    ) {
       context.fillRect(x, bridge.y + 8, 3, bridge.height - 8);
     }
+
     context.restore();
   }
 }
 
 export function drawScene(context, state) {
   context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
   const elapsed = state.elapsed;
   const world = state.world;
+
   drawBackground(context, elapsed);
-  for (const chasm of world.chasms) drawLava(context, chasm, elapsed);
+
+  for (const chasm of world.chasms) {
+    drawLava(context, chasm, elapsed);
+  }
+
   for (const decoration of world.decorations) {
     context.fillStyle = "#30282d";
     context.beginPath();
@@ -232,46 +316,80 @@ export function drawScene(context, state) {
     context.lineTo(decoration.x + decoration.size, 430);
     context.closePath();
     context.fill();
+
     context.fillStyle = "#513a38";
     context.fillRect(decoration.x - 4, 418, 8, 12);
   }
-  for (const platform of world.platforms) drawPlatform(context, platform);
+
+  for (const platform of world.platforms) {
+    drawPlatform(context, platform);
+  }
+
   drawVents(context, world, elapsed);
   drawCalderaFeatures(context, world);
   drawBridges(context, state);
   drawTheodolites(context, state);
   drawBlocks(context, state);
   drawPlayer(context, state.player);
+
   context.fillStyle = "#f3a342";
   context.font = "bold 18px Segoe UI, sans-serif";
   context.fillText("MAGMA THEODOLITE", 28, 42);
+
   context.fillStyle = "#ecd7be";
   context.font = "14px Segoe UI, sans-serif";
-  const levelNames = ["The Alignment Chamber", "The Volcanic Crossing", "The Shattered Caldera"];
-  context.fillText(`${levelNames[state.levelIndex]} · Level ${state.levelIndex + 1}`, 28, 66);
+
+  const levelNames = [
+    "The Alignment Chamber",
+    "The Volcanic Crossing",
+    "The Shattered Caldera"
+  ];
+
+  context.fillText(
+    `${levelNames[state.levelIndex]} · Level ${state.levelIndex + 1}`,
+    28,
+    66
+  );
+
   context.fillStyle = state.isAligned ? "#8ff1bc" : "#f2c38f";
   context.fillText(`ALIGNMENT ${Math.round(state.alignment * 100)}%`, 28, 90);
+
   context.fillStyle = "#f5d6b8";
-  context.fillText(`HEALTH ${"●".repeat(state.player.health)}${"○".repeat(3 - state.player.health)}`, 28, 112);
+  context.fillText(
+    `HEALTH ${"●".repeat(state.player.health)}${"○".repeat(3 - state.player.health)}`,
+    28,
+    112
+  );
+
   const bridge = world.bridges.find((item) => item.active);
+
   if (bridge) {
     context.fillStyle = "#a9f5d1";
     context.fillText(`VIADUCT STABILITY ${bridge.stability}%`, 28, 134);
   }
+
   if (state.alignmentObstructed) {
     context.fillStyle = "#ffb66d";
     context.fillText("LASER PATH OBSTRUCTED", 28, 156);
   }
+
   if (state.screen === "complete") {
     context.fillStyle = "rgba(15, 11, 16, 0.76)";
     context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
     context.textAlign = "center";
     context.fillStyle = "#ffca88";
     context.font = "bold 34px Segoe UI, sans-serif";
     context.fillText("SURVEY COMPLETE", CANVAS_WIDTH / 2, 238);
+
     context.fillStyle = "#f7e9d8";
     context.font = "18px Segoe UI, sans-serif";
-    context.fillText(`${levelNames[state.levelIndex]} connected by stable viaducts.`, CANVAS_WIDTH / 2, 274);
+    context.fillText(
+      `${levelNames[state.levelIndex]} connected by stable viaducts.`,
+      CANVAS_WIDTH / 2,
+      274
+    );
+
     context.textAlign = "left";
   }
 }
