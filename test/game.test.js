@@ -19,6 +19,7 @@ test("all three levels provide connected routes and their required mechanics", (
   const chamber = createWorld(0);
   const crossing = createWorld(1);
   const caldera = createWorld(2);
+  const core = createWorld(3);
 
   assert.equal(chamber.bridges.length, 1);
   assert.equal(crossing.bridges.length, 2);
@@ -28,6 +29,11 @@ test("all three levels provide connected routes and their required mechanics", (
   assert.equal(caldera.rotatingPlatforms.length, 3);
   assert.equal(caldera.safeZones.length, 4);
   assert.equal(caldera.alignmentObstacles.length, 3);
+  assert.equal(core.theme, "core");
+  assert.equal(core.bridges.length, 4);
+  assert.equal(core.theodolites.length, 8);
+  assert.equal(core.blocks.length, 8);
+  assert.equal(core.exit.locked, true);
 });
 
 test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () => {

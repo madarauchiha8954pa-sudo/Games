@@ -176,9 +176,81 @@ function createLevelThreeWorld() {
   };
 }
 
+function createLevelFourWorld() {
+  return {
+    width: 960,
+    height: 540,
+    floorY: 430,
+    theme: "core",
+    platforms: [
+      { x: 0, y: 430, width: 185, height: 110, kind: "basalt" },
+      { x: 315, y: 430, width: 75, height: 110, kind: "basalt" },
+      { x: 520, y: 430, width: 75, height: 110, kind: "basalt" },
+      { x: 735, y: 430, width: 75, height: 110, kind: "basalt" },
+      { x: 890, y: 430, width: 70, height: 110, kind: "basalt" },
+    ],
+    chasms: [
+      { x: 185, width: 130 },
+      { x: 390, width: 130 },
+      { x: 595, width: 140 },
+      { x: 810, width: 80 },
+    ],
+    theodolites: [
+      { id: "core-west-1", side: "west", partnerId: "core-east-1", x: 170, y: 390, angle: 0.26, targetAngle: 0, polarity: "positive" },
+      { id: "core-east-1", side: "east", partnerId: "core-west-1", x: 330, y: 390, angle: Math.PI - 0.24, targetAngle: Math.PI, polarity: "negative" },
+      { id: "core-west-2", side: "west", partnerId: "core-east-2", x: 370, y: 390, angle: 0.25, targetAngle: 0, polarity: "positive" },
+      { id: "core-east-2", side: "east", partnerId: "core-west-2", x: 535, y: 390, angle: Math.PI - 0.22, targetAngle: Math.PI, polarity: "negative" },
+      { id: "core-west-3", side: "west", partnerId: "core-east-3", x: 575, y: 390, angle: 0.27, targetAngle: 0, polarity: "positive" },
+      { id: "core-east-3", side: "east", partnerId: "core-west-3", x: 750, y: 390, angle: Math.PI - 0.25, targetAngle: Math.PI, polarity: "negative" },
+      { id: "core-west-4", side: "west", partnerId: "core-east-4", x: 790, y: 390, angle: 0.2, targetAngle: 0, polarity: "positive" },
+      { id: "core-east-4", side: "east", partnerId: "core-west-4", x: 908, y: 390, angle: Math.PI - 0.21, targetAngle: Math.PI, polarity: "negative" },
+    ],
+    blocks: [
+      { id: "core-amber-1", pairId: "core-pair-1", polarity: "positive", x: 56, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "core-cyan-1", pairId: "core-pair-1", polarity: "negative", x: 100, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "core-amber-2", pairId: "core-pair-2", polarity: "positive", x: 326, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "core-cyan-2", pairId: "core-pair-2", polarity: "negative", x: 357, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "core-amber-3", pairId: "core-pair-3", polarity: "positive", x: 531, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "core-cyan-3", pairId: "core-pair-3", polarity: "negative", x: 562, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "core-amber-4", pairId: "core-pair-4", polarity: "positive", x: 746, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "core-cyan-4", pairId: "core-pair-4", polarity: "negative", x: 777, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+    ],
+    bridges: [
+      { id: "core-viaduct-1", x: 185, y: 407, width: 130, height: 23, active: false, stability: 0 },
+      { id: "core-viaduct-2", x: 390, y: 407, width: 130, height: 23, active: false, stability: 0 },
+      { id: "core-viaduct-3", x: 595, y: 407, width: 140, height: 23, active: false, stability: 0 },
+      { id: "core-viaduct-4", x: 810, y: 407, width: 80, height: 23, active: false, stability: 0 },
+    ],
+    rotatingPlatforms: [],
+    safeZones: [
+      { x: 52, y: 424, width: 76, height: 6, label: "OUTER SHELF" },
+      { x: 315, y: 424, width: 75, height: 6, label: "CORE SHELF I" },
+      { x: 520, y: 424, width: 75, height: 6, label: "CORE SHELF II" },
+      { x: 735, y: 424, width: 75, height: 6, label: "CORE SHELF III" },
+    ],
+    alignmentObstacles: [],
+    vents: [],
+    temporaryCrust: [],
+    alignmentStages: [],
+    spawn: { x: 28, y: 380 },
+    exit: { x: 916, y: 356, width: 34, height: 74, locked: true },
+    decorations: [
+      { x: 196, y: 384, size: 15 },
+      { x: 304, y: 383, size: 13 },
+      { x: 402, y: 386, size: 16 },
+      { x: 507, y: 384, size: 14 },
+      { x: 607, y: 386, size: 14 },
+      { x: 724, y: 384, size: 16 },
+      { x: 817, y: 386, size: 13 },
+      { x: 882, y: 384, size: 14 },
+    ],
+  };
+}
+
 export function createWorld(levelIndex = 0) {
   if (levelIndex === 1) return createLevelTwoWorld();
   if (levelIndex === 2) return createLevelThreeWorld();
+  if (levelIndex === 3) return createLevelFourWorld();
 
   return {
     width: 960,

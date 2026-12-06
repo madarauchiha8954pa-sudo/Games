@@ -37,6 +37,25 @@ function drawBackground(context, elapsed = 0) {
   }
 }
 
+function drawCoreAtmosphere(context, elapsed) {
+  context.fillStyle = "rgba(25, 16, 39, 0.76)";
+  context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+  const coreGlow = context.createRadialGradient(480, 190, 18, 480, 190, 410);
+  coreGlow.addColorStop(0, "rgba(255, 105, 45, 0.55)");
+  coreGlow.addColorStop(0.35, "rgba(151, 51, 72, 0.28)");
+  coreGlow.addColorStop(1, "rgba(26, 13, 39, 0)");
+  context.fillStyle = coreGlow;
+  context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  context.save();
+  context.globalAlpha = 0.28 + Math.sin(elapsed * 1.7) * 0.04;
+  context.fillStyle = "#ffb36e";
+  context.beginPath();
+  context.arc(480, 190, 44 + Math.sin(elapsed * 1.2) * 3, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+}
+
 function drawLava(context, chasm, elapsed) {
   const top = 476 + Math.sin(elapsed * 2.2 + chasm.x) * 4;
   const lava = context.createLinearGradient(0, top, 0, CANVAS_HEIGHT);
@@ -301,8 +320,8 @@ export function drawScene(context, state) {
 
   const elapsed = state.elapsed;
   const world = state.world;
-
   drawBackground(context, elapsed);
+  if (world.theme === "core") drawCoreAtmosphere(context, elapsed);
 
   for (const chasm of world.chasms) {
     drawLava(context, chasm, elapsed);
@@ -342,7 +361,8 @@ export function drawScene(context, state) {
   const levelNames = [
     "The Alignment Chamber",
     "The Volcanic Crossing",
-    "The Shattered Caldera"
+    "The Shattered Caldera",
+    "The Core of Oblivion",
   ];
 
   context.fillText(
