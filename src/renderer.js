@@ -99,12 +99,26 @@ function drawVents(context, world, elapsed) {
       ? "#ff6634"
       : vent.phase === "warning"
         ? "#ffd46e"
-        : "#66565a";
+        : vent.phase === "crusting"
+          ? "#b35b38"
+          : "#66565a";
 
     context.fillStyle = "#252127";
     context.fillRect(vent.x - 4, vent.y - 5, vent.width + 8, 12);
     context.fillStyle = color;
     context.fillRect(vent.x, vent.y - 4, vent.width, 6);
+
+    if (vent.phase === "crusting") {
+      context.fillStyle = "#47343a";
+      context.fillRect(vent.x - 3, vent.y - 7, vent.width + 6, 8);
+      context.strokeStyle = "#ec9a52";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(vent.x + 7, vent.y - 6);
+      context.lineTo(vent.x + 14, vent.y - 1);
+      context.lineTo(vent.x + 21, vent.y - 6);
+      context.stroke();
+    }
 
     if (vent.phase === "warning" || vent.phase === "active") {
       const height = vent.phase === "active"

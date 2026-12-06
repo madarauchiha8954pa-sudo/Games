@@ -1,5 +1,6 @@
 function setVentPhase(vent, elapsed) {
-  const cycle = vent.warningDuration + vent.activeDuration + vent.cooldown;
+  const crustDuration = vent.crustDuration ?? 0;
+  const cycle = vent.warningDuration + vent.activeDuration + crustDuration + vent.cooldown;
   const age = elapsed - vent.startAt;
   if (age < 0) {
     vent.phase = "dormant";
@@ -8,7 +9,22 @@ function setVentPhase(vent, elapsed) {
   const time = age % cycle;
   if (time < vent.warningDuration) vent.phase = "warning";
   else if (time < vent.warningDuration + vent.activeDuration) vent.phase = "active";
+  else if (time < vent.warningDuration + vent.activeDuration + crustDuration) vent.phase = "crusting";
   else vent.phase = "dormant";
+}
+
+function updateVentPosition(vent, elapsed) {
+  if (!vent.travel) return;
+  const period = vent.travelPeriod;
+  let displacement;
+  if (vent.movementPattern === "patrol") {
+    const cycle = ((elapsed / period + (vent.movementPhase ?? 0)) % 2 + 2) % 2;
+    displacement = (1 - Math.abs(cycle - 1) * 2) * vent.travel;
+  } else {
+    displacement = Math.sin(elapsed * Math.PI * 2 / period + (vent.movementPhase ?? 0)) * vent.travel;
+  }
+  if (vent.movementAxis === "y") vent.y = vent.originY + displacement;
+  else vent.x = vent.originX + displacement;
 }
 
 function touches(left, right) {
@@ -41,15 +57,22 @@ function resetPlayer(state, reason) {
 export function updateHazards(state, delta) {
   for (const vent of state.world.vents) {
     setVentPhase(vent, state.elapsed);
-    if (vent.travel) {
-      vent.x = vent.originX + Math.sin(state.elapsed * Math.PI * 2 / vent.travelPeriod) * vent.travel;
-    }
+    updateVentPosition(vent, state.elapsed);
   }
   const { player, world } = state;
+  const bounds = { x: player.x, y: player.y, width: player.width, height: player.height };
+  const crusted = world.vents.some((vent) => (
+    vent.phase === "crusting"
+    && touches(bounds, { x: vent.x, y: vent.y - 7, width: vent.width, height: 8 })
+  ));
+  player.movementFactor = crusted ? 0.58 : 1;
+  if (crusted && !player.wasCrusted) state.lastMessage = "Cooling basalt crust is unstable and slows your footing.";
+  if (!crusted && player.wasCrusted) state.lastMessage = "You are clear of the cooling crust.";
+  player.wasCrusted = crusted;
+
   player.invulnerability = Math.max(0, player.invulnerability - delta);
   if (player.invulnerability > 0) return;
 
-  const bounds = { x: player.x, y: player.y, width: player.width, height: player.height };
   const safeZone = world.safeZones.some((zone) => (
     bounds.x + bounds.width > zone.x
     && bounds.x < zone.x + zone.width

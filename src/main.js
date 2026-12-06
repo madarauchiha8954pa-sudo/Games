@@ -51,10 +51,10 @@ function frame(timestamp) {
     state.elapsed += delta;
     updateTheodolites(state, delta);
     updateCaldera(state);
+    updateHazards(state, delta);
     updatePlayer(state, delta);
     updateBlocks(state);
     updateBridges(state);
-    updateHazards(state, delta);
     if (state.levelIndex === 0) updateTutorial(state);
     if (state.levelIndex === 1) updateLevelTwoObjective(state);
     if (state.levelIndex === 2) updateLevelThreeObjective(state);

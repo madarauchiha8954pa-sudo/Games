@@ -34,6 +34,8 @@ test("all three levels provide connected routes and their required mechanics", (
   assert.equal(core.theodolites.length, 8);
   assert.equal(core.blocks.length, 8);
   assert.equal(core.exit.locked, true);
+  assert.equal(core.vents.length, 5);
+  assert.equal(new Set(core.vents.map((vent) => vent.movementPattern)).size, 2);
 });
 
 test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () => {
@@ -78,6 +80,19 @@ test("an active vent resets the player and applies damage", () => {
 
   assert.equal(state.player.health, 2);
   assert.equal(state.player.x, state.world.spawn.x);
+});
+
+test("vent cycles create a slowing crust phase after the eruption", () => {
+  const state = createLevelState(3);
+  const vent = state.world.vents[0];
+  state.elapsed = vent.startAt + vent.warningDuration + vent.activeDuration + 0.25;
+  state.player.x = vent.originX
+    + Math.sin(state.elapsed * Math.PI * 2 / vent.travelPeriod + (vent.movementPhase ?? 0)) * vent.travel;
+  state.player.y = 388;
+  updateHazards(state, 0);
+
+  assert.equal(vent.phase, "crusting");
+  assert.equal(state.player.movementFactor, 0.58);
 });
 
 test("caldera shutters block lasers until their opening window", () => {

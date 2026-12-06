@@ -50,7 +50,7 @@ export function updatePlayer(state, delta) {
   const direction = Number(input.right) - Number(input.left);
   const platforms = getPlatforms(state);
 
-  player.vx = direction * RUN_SPEED;
+  player.vx = direction * RUN_SPEED * (player.movementFactor ?? 1);
   player.x += player.vx * delta;
   resolveHorizontal(player, platforms, previousX);
   player.x = Math.max(0, Math.min(world.width - player.width, player.x));
