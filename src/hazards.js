@@ -51,7 +51,12 @@ function resetPlayer(state, reason) {
   player.invulnerability = 1.25;
   state.activeTheodoliteId = null;
   state.carriedBlockId = null;
-  state.lastMessage = reason;
+  if (player.health === 0) {
+    state.screen = "gameOver";
+    state.lastMessage = `${reason} Survey over. Restart the level to try again.`;
+  } else {
+    state.lastMessage = reason;
+  }
 }
 
 export function updateHazards(state, delta) {

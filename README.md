@@ -4,7 +4,9 @@ A lightweight, single-screen volcanic engineering puzzle built with HTML, CSS, v
 
 ## Run locally
 
-Serve this folder over HTTP so the browser can load JavaScript modules:
+On Windows, double-click `run-game.bat`. It starts a local server and opens the game in your browser. Close the server window when you are finished.
+
+Alternatively, serve this folder over HTTP so the browser can load JavaScript modules:
 
 ```powershell
 python -m http.server 8000
@@ -20,6 +22,10 @@ Open `http://localhost:8000` in a browser.
 - **Left / Right Arrow**: aim the active theodolite
 - **Q**: switch between theodolites while operating one
 - **F**: restore health and set a checkpoint while in a marked safe zone
+- **Esc / P**: pause or resume
+- Click the game scene after starting or resuming if the keyboard controls do not respond
+
+When health reaches zero, restart the level from the game-over screen.
 
 ## Progression
 

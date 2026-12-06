@@ -26,7 +26,7 @@
         <button type="button" data-level="3" disabled>04 · Core of Oblivion</button>
       </nav>
       <section class="game-frame" aria-label="Magma Theodolite game">
-        <canvas id="game-canvas" width="960" height="540" aria-label="Volcanic puzzle game scene">
+        <canvas id="game-canvas" width="960" height="540" tabindex="0" aria-label="Volcanic puzzle game scene">
           Your browser does not support HTML Canvas.
         </canvas>
         <div class="game-hud">
@@ -55,6 +55,24 @@
             </div>
           </div>
         </div>
+          <div id="game-over-menu" class="screen-overlay" hidden>
+            <div class="screen-card">
+              <p class="eyebrow">SURVEY LOST</p>
+              <h2>Health depleted.</h2>
+              <p>Restart the level to return to its survey point with full health.</p>
+              <div class="screen-buttons">
+                <button id="retry-level" type="button">Restart level</button>
+                <button id="game-over-main-menu" type="button">Main menu</button>
+              </div>
+            </div>
+          </div>
+          <div id="startup-overlay" class="screen-overlay" role="alert">
+            <div class="screen-card">
+              <p class="eyebrow">GAME STARTUP</p>
+              <h2>Loading Magma Theodolite…</h2>
+              <p>If this message stays here, double-click <strong>run-game.bat</strong> or follow the local server steps in README.md.</p>
+            </div>
+          </div>
       </section>
       <div id="selection-actions" class="selection-actions" hidden>
         <button id="back-to-menu" type="button">Back to main menu</button>
@@ -73,6 +91,7 @@
         <span><kbd>Q</kbd> switch scope</span>
         <span><kbd>F</kbd> safe-zone checkpoint</span>
         <span><kbd>R</kbd> lock core viaduct</span>
+        <span>Click the scene to focus controls</span>
         <span><kbd>Esc</kbd> / <kbd>P</kbd> pause</span>
       </footer>
     </main>

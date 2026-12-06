@@ -138,6 +138,32 @@ test("an active vent resets the player and applies damage", () => {
   assert.equal(state.player.x, state.world.spawn.x);
 });
 
+test("depleted health opens a recoverable game-over state", () => {
+  const state = createLevelState(0);
+  state.player.health = 1;
+  state.player.x = 160;
+  state.player.y = 388;
+  state.elapsed = 27;
+
+  updateHazards(state, 0);
+  assert.equal(state.player.health, 0);
+  assert.equal(state.screen, "gameOver");
+
+  loadLevel(state, 0);
+  assert.equal(state.player.health, 3);
+  assert.equal(state.screen, "playing");
+});
+
+test("falling after the last health point opens game over", () => {
+  const state = createLevelState(0);
+  state.player.health = 1;
+  state.player.y = state.world.height + 41;
+
+  updatePlayer(state, 0);
+  assert.equal(state.player.health, 0);
+  assert.equal(state.screen, "gameOver");
+});
+
 test("vent cycles create a slowing crust phase after the eruption", () => {
   const state = createLevelState(3);
   const vent = state.world.vents[0];

@@ -197,6 +197,11 @@ canvas {
   aspect-ratio: 16 / 9;
 }
 
+canvas:focus-visible {
+  outline: 2px solid #ffc184;
+  outline-offset: -3px;
+}
+
 .game-hud {
   position: absolute;
   right: 12px;

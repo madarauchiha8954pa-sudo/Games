@@ -77,6 +77,9 @@ export function updatePlayer(state, delta) {
     player.vy = 0;
     player.health = Math.max(0, player.health - 1);
     player.invulnerability = 1.25;
-    state.lastMessage = "The lava swallowed you. Return to the survey point.";
+    state.lastMessage = player.health === 0
+      ? "The lava swallowed you. Survey over. Restart the level to try again."
+      : "The lava swallowed you. Return to the survey point.";
+    if (player.health === 0) state.screen = "gameOver";
   }
 }

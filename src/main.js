@@ -53,12 +53,16 @@ const levelButtons = [...document.querySelectorAll("[data-level]")];
 const levelSelect = document.querySelector("#level-select");
 const mainMenu = document.querySelector("#main-menu");
 const pauseMenu = document.querySelector("#pause-menu");
+const gameOverMenu = document.querySelector("#game-over-menu");
+const startupOverlay = document.querySelector("#startup-overlay");
 const selectionActions = document.querySelector("#selection-actions");
 const startButton = document.querySelector("#start-game");
 const openLevelSelectButton = document.querySelector("#open-level-select");
 const resumeButton = document.querySelector("#resume-game");
 const restartButton = document.querySelector("#restart-level");
 const mainMenuButton = document.querySelector("#main-menu-button");
+const retryButton = document.querySelector("#retry-level");
+const gameOverMainMenuButton = document.querySelector("#game-over-main-menu");
 const backToMenuButton = document.querySelector("#back-to-menu");
 const soundToggle = document.querySelector("#sound-toggle");
 const completionActions = document.querySelector("#completion-actions");
@@ -67,17 +71,23 @@ const replayButton = document.querySelector("#replay-level");
 const nextButton = document.querySelector("#next-level");
 const returnToLevelsButton = document.querySelector("#return-to-levels");
 if (!objective || !status || !levelLabel || !levelSelect || !mainMenu || !pauseMenu
-  || !selectionActions || !startButton || !openLevelSelectButton || !resumeButton
-  || !restartButton || !mainMenuButton || !backToMenuButton || !soundToggle
+  || !gameOverMenu || !startupOverlay || !selectionActions || !startButton
+  || !openLevelSelectButton || !resumeButton || !restartButton || !mainMenuButton
+  || !retryButton || !gameOverMainMenuButton || !backToMenuButton || !soundToggle
   || !completionActions || !completionMessage || !replayButton || !nextButton
   || !returnToLevelsButton) {
   throw new Error("The game interface is incomplete.");
 }
 
 bindInput(state, canvas);
+function loadAndFocusLevel(levelIndex) {
+  loadLevel(state, levelIndex);
+  canvas.focus();
+}
+
 startButton.addEventListener("click", () => {
   playFeedback("confirm");
-  loadLevel(state, 0);
+  loadAndFocusLevel(0);
 });
 openLevelSelectButton.addEventListener("click", () => {
   playFeedback("confirm");
@@ -85,9 +95,14 @@ openLevelSelectButton.addEventListener("click", () => {
 });
 resumeButton.addEventListener("click", () => {
   state.screen = "playing";
+  canvas.focus();
 });
-restartButton.addEventListener("click", () => loadLevel(state, state.levelIndex));
+restartButton.addEventListener("click", () => loadAndFocusLevel(state.levelIndex));
+retryButton.addEventListener("click", () => loadAndFocusLevel(state.levelIndex));
 mainMenuButton.addEventListener("click", () => {
+  state.screen = "menu";
+});
+gameOverMainMenuButton.addEventListener("click", () => {
   state.screen = "menu";
 });
 backToMenuButton.addEventListener("click", () => {
@@ -110,14 +125,16 @@ for (const button of levelButtons) {
     const levelIndex = Number(button.dataset.level);
     if (levelIndex <= state.progress.unlockedLevelIndex) {
       playFeedback("confirm");
-      loadLevel(state, levelIndex);
+      loadAndFocusLevel(levelIndex);
     }
   });
 }
-replayButton.addEventListener("click", () => loadLevel(state, state.levelIndex));
+replayButton.addEventListener("click", () => loadAndFocusLevel(state.levelIndex));
 nextButton.addEventListener("click", () => {
   const nextLevel = state.levelIndex + 1;
-  if (nextLevel <= state.progress.unlockedLevelIndex && nextLevel < 4) loadLevel(state, nextLevel);
+  if (nextLevel <= state.progress.unlockedLevelIndex && nextLevel < 4) {
+    loadAndFocusLevel(nextLevel);
+  }
 });
 returnToLevelsButton.addEventListener("click", () => {
   state.screen = "levelSelect";
@@ -141,13 +158,17 @@ function frame(timestamp) {
     updateCaldera(state);
     updateAlignmentPuzzle(state);
     updateHazards(state, delta);
-    updatePlayer(state, delta);
-    updateBlocks(state);
-    updateBridges(state);
-    if (state.levelIndex === 0) updateTutorial(state);
-    if (state.levelIndex === 1) updateLevelTwoObjective(state);
-    if (state.levelIndex === 2) updateLevelThreeObjective(state);
-    if (state.levelIndex === 3) updateLevelFourObjective(state);
+    if (state.screen === "playing") {
+      updatePlayer(state, delta);
+      if (state.screen === "playing") {
+        updateBlocks(state);
+        updateBridges(state);
+        if (state.levelIndex === 0) updateTutorial(state);
+        if (state.levelIndex === 1) updateLevelTwoObjective(state);
+        if (state.levelIndex === 2) updateLevelThreeObjective(state);
+        if (state.levelIndex === 3) updateLevelFourObjective(state);
+      }
+    }
   }
   if (state.screen === "complete" && previousScreen !== "complete") {
     playFeedback("construct");
@@ -177,6 +198,7 @@ function frame(timestamp) {
   updateHidden(levelSelect, state.screen !== "levelSelect" && state.screen !== "menu");
   updateHidden(mainMenu, state.screen !== "menu");
   updateHidden(pauseMenu, state.screen !== "paused");
+  updateHidden(gameOverMenu, state.screen !== "gameOver");
   updateHidden(selectionActions, state.screen !== "levelSelect");
   updateHidden(completionActions, state.screen !== "complete");
   updateText(completionMessage, state.gameWon
@@ -189,4 +211,5 @@ function frame(timestamp) {
 canvas.width = CANVAS_WIDTH;
 canvas.height = CANVAS_HEIGHT;
 document.title = "Magma Theodolite";
+startupOverlay.hidden = true;
 requestAnimationFrame(frame);
