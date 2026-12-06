@@ -84,7 +84,7 @@ export function updateLevelFourObjective(state) {
   }
 
   if (!isPairLocked(world, bridge.requiredPairId)) {
-    state.objective = `${order} / 4 · Pair the matching +/− blocks marked for circuit ${order}.`;
+    state.objective = `${order} / 4 · Press E beside +/− blocks marked for circuit ${order} to carry and pair them.`;
   } else if (!world.alignmentStages.find((stage) => stage.order === order)?.angleAligned) {
     state.objective = `${order} / 4 · Calibrate the active core scopes; use Q to switch instruments.`;
   } else if (world.alignmentStages.find((stage) => stage.order === order)?.obstructed) {

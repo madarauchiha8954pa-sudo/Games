@@ -18,9 +18,10 @@ Open `http://localhost:8000` in a browser.
 
 - **A / D**: move
 - **W / Space**: jump
-- **E**: pick up, pair, or position a polarity block; operate a nearby theodolite
+- **E**: pick up a nearby polarity block, carry it by walking, and press E near its opposite to pair; operate a nearby theodolite
 - **Left / Right Arrow**: aim the active theodolite
 - **Q**: switch between theodolites while operating one
+- Click a theodolite on the scene to select it directly, even from a distance
 - **F**: restore health and set a checkpoint while in a marked safe zone
 - **Esc / P**: pause or resume
 - Click the game scene after starting or resuming if the keyboard controls do not respond

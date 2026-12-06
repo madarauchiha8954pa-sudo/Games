@@ -86,7 +86,11 @@ export function updateBlocks(state) {
   }
 
   const block = nearestBlock(state, (item) => !item.locked && item.id !== state.carriedBlockId);
-  if (!block) return;
+  if (!block) {
+    state.input.interactPressed = false;
+    state.lastMessage = "Move closer to a +/− block or theodolite to interact.";
+    return;
+  }
   state.input.interactPressed = false;
   state.carriedBlockId = block.id;
   state.lastMessage = `Carrying ${block.polarity} block. Bring it near the opposite polarity and press E.`;

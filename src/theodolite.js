@@ -15,6 +15,21 @@ function distanceTo(player, theodolite) {
   return Math.hypot(centerX - theodolite.x, centerY - theodolite.y);
 }
 
+function distanceToBlock(player, block) {
+  const centerX = player.x + player.width / 2;
+  const centerY = player.y + player.height / 2;
+  const blockCenterX = block.x + block.width / 2;
+  const blockCenterY = block.y + block.height / 2;
+  return Math.hypot(centerX - blockCenterX, centerY - blockCenterY);
+}
+
+export function findTheodoliteAt(state, x, y) {
+  return state.world.theodolites
+    .map((scope) => ({ scope, distance: Math.hypot(x - scope.x, y - scope.y) }))
+    .filter((entry) => entry.distance <= 28)
+    .sort((a, b) => a.distance - b.distance)[0]?.scope ?? null;
+}
+
 export function updateTheodolites(state, delta) {
   const { input, world } = state;
   if (input.nextScopePressed && state.activeTheodoliteId) {
@@ -25,24 +40,28 @@ export function updateTheodolites(state, delta) {
   }
   input.nextScopePressed = false;
 
-  if (input.interactPressed) {
+  if (input.interactPressed && !state.carriedBlockId) {
     if (state.activeTheodoliteId) {
       state.activeTheodoliteId = null;
       state.lastMessage = "Theodolite control released.";
+      input.interactPressed = false;
     } else {
       const nearest = world.theodolites
         .map((scope) => ({ scope, distance: distanceTo(state.player, scope) }))
         .filter((entry) => entry.distance <= 76)
         .sort((a, b) => a.distance - b.distance)[0];
-      if (nearest) {
+      const nearestBlockDistance = world.blocks
+        .filter((block) => !block.locked)
+        .map((block) => distanceToBlock(state.player, block))
+        .filter((distance) => distance <= 62)
+        .sort((a, b) => a - b)[0];
+      if (nearest && (nearestBlockDistance === undefined || nearest.distance < nearestBlockDistance)) {
         state.activeTheodoliteId = nearest.scope.id;
         state.lastMessage = `Operating ${nearest.scope.id} theodolite. Use the arrow keys to calibrate.`;
-      } else {
-        state.lastMessage = "Move closer to a theodolite before operating it.";
+        input.interactPressed = false;
       }
     }
   }
-  input.interactPressed = false;
 
   const scope = world.theodolites.find(({ id }) => id === state.activeTheodoliteId);
   if (scope) {

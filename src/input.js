@@ -1,4 +1,5 @@
 import { playFeedback } from "./audio.js";
+import { findTheodoliteAt } from "./theodolite.js";
 
 const KEY_MAP = new Map([
   ["a", "left"],
@@ -57,5 +58,27 @@ export function bindInput(state, canvas) {
   window.addEventListener("blur", () => {
     for (const action of Object.keys(state.input)) state.input[action] = false;
   });
-  canvas.addEventListener("pointerdown", () => canvas.focus());
+  canvas.addEventListener("pointerdown", (event) => {
+    canvas.focus();
+    if (state.screen !== "playing") return;
+
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
+    const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+    const scope = findTheodoliteAt(state, x, y);
+    if (!scope) return;
+
+    state.activeTheodoliteId = scope.id;
+    state.lastMessage = `Mouse-selected ${scope.id} theodolite. Use the arrow keys to calibrate.`;
+    playFeedback("confirm");
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
+    const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+    const cursor = state.screen === "playing" && findTheodoliteAt(state, x, y)
+      ? "pointer"
+      : "";
+    if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
+  });
 }

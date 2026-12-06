@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isBridgeNetworkConnected, updateBridges } from "../src/bridges.js";
-import { allBlocksPaired, isPairLocked } from "../src/blocks.js";
+import { allBlocksPaired, isPairLocked, updateBlocks } from "../src/blocks.js";
 import { updateCaldera } from "../src/caldera.js";
 import { updateAlignmentPuzzle } from "../src/alignment.js";
 import { updateHazards } from "../src/hazards.js";
@@ -9,7 +9,7 @@ import { updateLevelFourObjective } from "../src/objectives.js";
 import { updatePlayer } from "../src/physics.js";
 import { loadLevel, loadProgress, markLevelComplete } from "../src/progression.js";
 import { createGameState } from "../src/state.js";
-import { updateTheodolites } from "../src/theodolite.js";
+import { findTheodoliteAt, updateTheodolites } from "../src/theodolite.js";
 import { createWorld } from "../src/world.js";
 
 function createLevelState(levelIndex) {
@@ -114,6 +114,46 @@ test("theodolites turn aligned only when every target is within the aiming toler
   updateTheodolites(state, 0);
   assert.equal(state.isAligned, false);
   assert.equal(state.alignment < 1, true);
+});
+
+test("theodolites can be selected by their scene coordinates", () => {
+  for (let levelIndex = 0; levelIndex < 4; levelIndex += 1) {
+    const state = createLevelState(levelIndex);
+    for (const scope of state.world.theodolites) {
+      assert.equal(findTheodoliteAt(state, scope.x, scope.y)?.id, scope.id);
+    }
+  }
+
+  assert.equal(findTheodoliteAt(createLevelState(1), 900, 100), null);
+});
+
+test("nearby polarity blocks take interaction priority over a theodolite", () => {
+  const state = createLevelState(3);
+  state.input.interactPressed = true;
+
+  updateTheodolites(state, 0);
+  assert.equal(state.activeTheodoliteId, null);
+  assert.equal(state.input.interactPressed, true);
+
+  updateBlocks(state);
+  assert.equal(state.carriedBlockId, "core-cyan-1");
+  assert.equal(state.input.interactPressed, false);
+
+  state.player.x += 40;
+  updateBlocks(state);
+  const carried = state.world.blocks.find(({ id }) => id === state.carriedBlockId);
+  assert.equal(carried.x, state.player.x + state.player.width + 3);
+});
+
+test("an interaction press without a nearby target is cleared", () => {
+  const state = createLevelState(0);
+  state.input.interactPressed = true;
+
+  updateTheodolites(state, 0);
+  updateBlocks(state);
+
+  assert.equal(state.input.interactPressed, false);
+  assert.match(state.lastMessage, /Move closer/);
 });
 
 test("vent warnings precede eruptions", () => {

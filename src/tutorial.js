@@ -8,10 +8,10 @@ export function updateTutorial(state) {
 
   if (!state.isAligned) {
     state.tutorialStep = 1;
-    state.objective = "1 / 3 · Operate a scope with E; aim with ←/→, then press Q to tune its partner until both beams turn green.";
+    state.objective = "1 / 3 · Click a theodolite or press E nearby; aim with ←/→, then use Q to switch scopes until both beams turn green.";
   } else if (!paired) {
     state.tutorialStep = 2;
-    state.objective = "2 / 3 · Pair the amber (+) and cyan (−) blocks.";
+    state.objective = "2 / 3 · Press E beside amber (+) or cyan (−) blocks to carry them; bring opposites together and press E to pair.";
   } else if (!bridgeBuilt) {
     state.tutorialStep = 3;
     state.objective = "3 / 3 · Hold a stable alignment and wait for the vent to cool.";
