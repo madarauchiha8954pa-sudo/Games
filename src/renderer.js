@@ -1,23 +1,119 @@
 export const CANVAS_WIDTH = 960;
 export const CANVAS_HEIGHT = 540;
 
-export function drawScene(context, state) {
-  context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+function drawBackground(context, elapsed = 0) {
   const sky = context.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
-  sky.addColorStop(0, "#241923");
-  sky.addColorStop(0.7, "#54251f");
-  sky.addColorStop(1, "#b94c24");
+  sky.addColorStop(0, "#211c29");
+  sky.addColorStop(0.52, "#542b2c");
+  sky.addColorStop(1, "#bd5128");
   context.fillStyle = sky;
   context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-  context.fillStyle = "#2c2427";
-  context.fillRect(0, 440, CANVAS_WIDTH, 100);
-  context.fillStyle = "#59453e";
-  context.fillRect(0, 430, CANVAS_WIDTH, 10);
+  context.fillStyle = "#39242a";
+  context.beginPath();
+  context.moveTo(0, 326);
+  context.lineTo(0, 232);
+  context.lineTo(86, 272);
+  context.lineTo(154, 189);
+  context.lineTo(244, 282);
+  context.lineTo(354, 205);
+  context.lineTo(442, 296);
+  context.lineTo(560, 211);
+  context.lineTo(657, 284);
+  context.lineTo(748, 185);
+  context.lineTo(851, 277);
+  context.lineTo(960, 222);
+  context.lineTo(960, 365);
+  context.closePath();
+  context.fill();
+
+  for (let i = 0; i < 13; i += 1) {
+    const x = (i * 83 + 26) % CANVAS_WIDTH;
+    const y = 55 + ((i * 47) % 190);
+    const flicker = 0.3 + Math.sin(elapsed * 1.8 + i) * 0.12;
+    context.fillStyle = `rgba(255, 195, 115, ${flicker})`;
+    context.fillRect(x, y, 2, 2);
+  }
+}
+
+function drawLava(context, chasm, elapsed) {
+  const top = 476 + Math.sin(elapsed * 2.2 + chasm.x) * 4;
+  const lava = context.createLinearGradient(0, top, 0, CANVAS_HEIGHT);
+  lava.addColorStop(0, "#ffd36e");
+  lava.addColorStop(0.18, "#f36a24");
+  lava.addColorStop(1, "#8d241d");
+  context.fillStyle = lava;
+  context.fillRect(chasm.x, top, chasm.width, CANVAS_HEIGHT - top);
+  context.fillStyle = "rgba(255, 206, 100, 0.4)";
+  for (let i = 0; i < 5; i += 1) {
+    const x = chasm.x + ((i * 47 + elapsed * 18) % chasm.width);
+    const y = top + 18 + Math.sin(elapsed * 2 + i) * 6;
+    context.beginPath();
+    context.ellipse(x, y, 9 + (i % 3) * 3, 2, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+function drawPlatform(context, platform) {
+  const { x, y, width, height } = platform;
+  context.fillStyle = platform.kind === "ledge" ? "#514443" : "#302b31";
+  context.fillRect(x, y, width, height);
+  context.fillStyle = platform.kind === "ledge" ? "#938075" : "#776254";
+  context.fillRect(x, y, width, 7);
+  context.fillStyle = "#493c3c";
+  for (let mark = x + 24; mark < x + width; mark += 68) {
+    context.beginPath();
+    context.moveTo(mark, y + 7);
+    context.lineTo(mark + 12, y + 7);
+    context.lineTo(mark + 4, y + 16);
+    context.closePath();
+    context.fill();
+  }
+}
+
+function drawPlayer(context, player) {
+  context.fillStyle = "rgba(12, 9, 12, 0.34)";
+  context.beginPath();
+  context.ellipse(player.x + player.width / 2, player.y + player.height + 2, 16, 5, 0, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#e9c7a2";
+  context.fillRect(player.x + 7, player.y + 2, 15, 15);
+  context.fillStyle = "#372b32";
+  context.fillRect(player.x + 4, player.y + 17, 21, 21);
+  context.fillStyle = "#e9793b";
+  context.fillRect(player.x + 3, player.y + 19, 5, 17);
+  context.fillRect(player.x + 22, player.y + 19, 5, 17);
+  context.fillStyle = "#d6c6b5";
+  context.fillRect(player.x + 5, player.y + 36, 7, 6);
+  context.fillRect(player.x + 18, player.y + 36, 7, 6);
+  context.fillStyle = "#30252b";
+  context.fillRect(player.x + 17, player.y + 7, 3, 3);
+}
+
+export function drawScene(context, state) {
+  context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+  const elapsed = state.elapsed;
+  const world = state.world;
+  drawBackground(context, elapsed);
+  for (const chasm of world.chasms) drawLava(context, chasm, elapsed);
+  for (const decoration of world.decorations) {
+    context.fillStyle = "#30282d";
+    context.beginPath();
+    context.moveTo(decoration.x - decoration.size, 430);
+    context.lineTo(decoration.x, 430 - decoration.size);
+    context.lineTo(decoration.x + decoration.size, 430);
+    context.closePath();
+    context.fill();
+    context.fillStyle = "#513a38";
+    context.fillRect(decoration.x - 4, 418, 8, 12);
+  }
+  for (const platform of world.platforms) drawPlatform(context, platform);
+  drawPlayer(context, state.player);
   context.fillStyle = "#f3a342";
   context.font = "bold 18px Segoe UI, sans-serif";
   context.fillText("MAGMA THEODOLITE", 28, 42);
   context.fillStyle = "#ecd7be";
   context.font = "14px Segoe UI, sans-serif";
-  context.fillText(`Chamber initialized · Level ${state.levelIndex + 1}`, 28, 66);
+  context.fillText(`The Alignment Chamber · Level ${state.levelIndex + 1}`, 28, 66);
 }

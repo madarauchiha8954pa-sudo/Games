@@ -1,0 +1,21 @@
+export function createWorld() {
+  return {
+    width: 960,
+    height: 540,
+    floorY: 430,
+    platforms: [
+      { x: 0, y: 430, width: 385, height: 110, kind: "basalt" },
+      { x: 575, y: 430, width: 385, height: 110, kind: "basalt" },
+      { x: 112, y: 354, width: 126, height: 16, kind: "ledge" },
+      { x: 720, y: 354, width: 128, height: 16, kind: "ledge" },
+    ],
+    chasms: [{ x: 385, width: 190 }],
+    vents: [],
+    decorations: [
+      { x: 72, y: 307, size: 23 },
+      { x: 309, y: 374, size: 18 },
+      { x: 644, y: 382, size: 24 },
+      { x: 892, y: 307, size: 20 },
+    ],
+  };
+}

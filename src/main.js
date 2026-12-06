@@ -1,12 +1,14 @@
 import { bindInput } from "./input.js";
 import { drawScene, CANVAS_HEIGHT, CANVAS_WIDTH } from "./renderer.js";
 import { createGameState } from "./state.js";
+import { createWorld } from "./world.js";
 
 const canvas = document.querySelector("#game-canvas");
 const context = canvas?.getContext("2d");
 if (!canvas || !context) throw new Error("Unable to initialize the game canvas.");
 
 const state = createGameState();
+state.world = createWorld();
 const objective = document.querySelector("#objective");
 const status = document.querySelector("#status");
 const levelLabel = document.querySelector("#level-label");
