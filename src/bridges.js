@@ -1,7 +1,13 @@
 import { allBlocksPaired, isPairLocked } from "./blocks.js";
 
 function bridgeReadiness(state, bridge, allPaired) {
-  const hazardsClear = state.world.vents.every((vent) => vent.phase === "dormant");
+  const requiredVentIds = bridge.requiredVentIds;
+  const vents = requiredVentIds
+    ? state.world.vents.filter((vent) => requiredVentIds.includes(vent.id))
+    : state.world.vents;
+  const hazardsClear = requiredVentIds
+    ? vents.length === requiredVentIds.length && vents.every((vent) => vent.phase === "dormant")
+    : vents.every((vent) => vent.phase === "dormant");
   const blockersClear = (bridge.obstacleIds ?? []).every((id) => (
     !state.world.alignmentObstacles.some((obstacle) => obstacle.id === id && obstacle.blocking)
   ));
@@ -13,8 +19,13 @@ function bridgeReadiness(state, bridge, allPaired) {
   const correctBlocks = bridge.requiredPairId
     ? isPairLocked(state.world, bridge.requiredPairId)
     : allPaired;
-  const valid = state.angleAligned && correctBlocks && hazardsClear && blockersClear && crustsClear;
-  const stability = valid ? Math.round(state.alignment * 100) : 0;
+  const alignmentStage = bridge.alignmentStageOrder
+    ? state.world.alignmentStages.find(({ order }) => order === bridge.alignmentStageOrder)
+    : null;
+  const alignmentValid = alignmentStage ? alignmentStage.ready : state.angleAligned;
+  const alignment = alignmentStage ? alignmentStage.alignment : state.alignment;
+  const valid = alignmentValid && correctBlocks && hazardsClear && blockersClear && crustsClear;
+  const stability = valid ? Math.round(alignment * 100) : 0;
   return { valid: valid && stability >= 87, stability };
 }
 
@@ -64,6 +75,21 @@ function updateSequencedBridges(state, allPaired) {
   currentBridge.stability = 100;
   world.bridgeProgress.completedIds.push(currentBridge.id);
   world.bridgeProgress.nextOrder += 1;
+  if (currentBridge.alignmentStageOrder) {
+    const completedStage = world.alignmentStages.find(
+      ({ order }) => order === currentBridge.alignmentStageOrder,
+    );
+    if (!completedStage) {
+      throw new Error(`Missing alignment stage ${currentBridge.alignmentStageOrder}.`);
+    }
+    completedStage.complete = true;
+    world.alignmentProgress.completedStageIds.push(completedStage.id);
+    world.alignmentProgress.nextOrder += 1;
+    const nextStage = world.alignmentStages.find(
+      ({ order }) => order === world.alignmentProgress.nextOrder,
+    );
+    state.activeTheodoliteId = nextStage?.scopeIds[0] ?? null;
+  }
   state.lastMessage = `Viaduct ${currentOrder} registered. Proceed to the next basalt shelf.`;
 }
 

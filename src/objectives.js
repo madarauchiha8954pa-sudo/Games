@@ -60,8 +60,10 @@ export function updateLevelFourObjective(state) {
 
   if (!isPairLocked(world, bridge.requiredPairId)) {
     state.objective = `${order} / 4 · Pair the matching +/− blocks marked for circuit ${order}.`;
-  } else if (!state.angleAligned) {
+  } else if (!world.alignmentStages.find((stage) => stage.order === order)?.angleAligned) {
     state.objective = `${order} / 4 · Calibrate the active core scopes; use Q to switch instruments.`;
+  } else if (world.alignmentStages.find((stage) => stage.order === order)?.obstructed) {
+    state.objective = `${order} / 4 · Wait for the temporary crust to clear the active laser path.`;
   } else if (!bridge.ready) {
     state.objective = `${order} / 4 · Wait for vent and crust hazards to clear (${completeCount}/4 viaducts registered).`;
   } else {

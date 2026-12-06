@@ -1,4 +1,4 @@
-function segmentIntersectsRectangle(start, end, rectangle) {
+export function segmentIntersectsRectangle(start, end, rectangle) {
   const deltaX = end.x - start.x;
   const deltaY = end.y - start.y;
   let low = 0;

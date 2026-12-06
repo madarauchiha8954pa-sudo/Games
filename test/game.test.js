@@ -3,6 +3,7 @@ import test from "node:test";
 import { isBridgeNetworkConnected, updateBridges } from "../src/bridges.js";
 import { allBlocksPaired, isPairLocked } from "../src/blocks.js";
 import { updateCaldera } from "../src/caldera.js";
+import { updateAlignmentPuzzle } from "../src/alignment.js";
 import { updateHazards } from "../src/hazards.js";
 import { updateLevelFourObjective } from "../src/objectives.js";
 import { updatePlayer } from "../src/physics.js";
@@ -39,6 +40,14 @@ function lockCircuit(world, pairId) {
   negative.locked = true;
   positive.pairedWith = negative.id;
   negative.pairedWith = positive.id;
+}
+
+function alignStage(world, order) {
+  const stage = world.alignmentStages.find((item) => item.order === order);
+  for (const id of stage.scopeIds) {
+    const scope = world.theodolites.find((item) => item.id === id);
+    scope.angle = scope.targetAngle;
+  }
 }
 
 test("all three levels provide connected routes and their required mechanics", () => {
@@ -144,18 +153,37 @@ test("temporary crust warns, obstructs its route, then clears it again", () => {
   pairAllBlocks(state.world);
 
   const crust = state.world.temporaryCrust[0];
+  alignStage(state.world, 1);
   state.elapsed = crust.startAt + crust.warningDuration + 0.1;
   updateCaldera(state);
+  updateAlignmentPuzzle(state);
   updateBridges(state);
   assert.equal(crust.phase, "formed");
   assert.equal(state.world.bridges[0].active, false);
 
   state.elapsed = crust.startAt + crust.warningDuration + crust.formedDuration + crust.crumblingDuration + 0.1;
   updateCaldera(state);
+  updateAlignmentPuzzle(state);
   updateBridges(state);
   assert.equal(crust.phase, "dormant");
   assert.equal(state.world.bridges[0].ready, true);
   assert.equal(state.world.bridges[0].active, false);
+});
+
+test("each core alignment stage only requires its assigned scope pair", () => {
+  const state = createLevelState(3);
+  alignStage(state.world, 1);
+  updateCaldera(state);
+  updateAlignmentPuzzle(state);
+
+  assert.equal(state.world.alignmentStages[0].ready, true);
+  assert.equal(state.world.alignmentStages[1].ready, false);
+  assert.equal(state.angleAligned, true);
+
+  state.world.temporaryCrust[0].phase = "formed";
+  updateAlignmentPuzzle(state);
+  assert.equal(state.world.alignmentStages[0].ready, false);
+  assert.equal(state.world.alignmentStages[0].obstructed, true);
 });
 
 test("each core viaduct validates only its assigned polarity circuit", () => {
@@ -168,6 +196,9 @@ test("each core viaduct validates only its assigned polarity circuit", () => {
   amber.pairedWith = cyan.id;
   cyan.pairedWith = amber.id;
 
+  alignStage(state.world, 1);
+  updateCaldera(state);
+  updateAlignmentPuzzle(state);
   assert.equal(isPairLocked(state.world, "core-pair-1"), true);
   assert.equal(allBlocksPaired(state.world), false);
   updateBridges(state);
@@ -201,6 +232,9 @@ test("core bridge commissioning follows its ordered circuit and control point", 
   state.angleAligned = true;
   state.alignment = 1;
   lockCircuit(state.world, "core-pair-1");
+  alignStage(state.world, 1);
+  updateCaldera(state);
+  updateAlignmentPuzzle(state);
   state.player.x = state.world.bridges[0].controlPoint.x - state.player.width / 2;
   state.player.y = state.world.bridges[0].controlPoint.y - state.player.height / 2;
 

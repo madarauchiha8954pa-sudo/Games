@@ -14,6 +14,7 @@ import {
   updateLevelTwoObjective,
 } from "./objectives.js";
 import { updateCaldera } from "./caldera.js";
+import { updateAlignmentPuzzle } from "./alignment.js";
 import { loadLevel } from "./progression.js";
 
 const canvas = document.querySelector("#game-canvas");
@@ -55,6 +56,7 @@ function frame(timestamp) {
     state.elapsed += delta;
     updateTheodolites(state, delta);
     updateCaldera(state);
+    updateAlignmentPuzzle(state);
     updateHazards(state, delta);
     updatePlayer(state, delta);
     updateBlocks(state);

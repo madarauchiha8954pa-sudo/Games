@@ -251,19 +251,26 @@ function drawPlayer(context, player) {
 }
 
 function drawTheodolites(context, state) {
+  const activeStage = state.world.alignmentStages?.find(
+    ({ order }) => order === state.world.alignmentProgress?.nextOrder,
+  );
   for (const scope of state.world.theodolites) {
     const partner = state.world.theodolites.find(
       ({ id }) => id === scope.partnerId
     );
+    const activeScope = !activeStage || activeStage.scopeIds.includes(scope.id);
+    const aligned = activeScope && state.isAligned;
 
     const beamLength = 420;
     const endX = partner?.x ?? scope.x + Math.cos(scope.angle) * beamLength;
     const endY = partner?.y ?? scope.y + Math.sin(scope.angle) * beamLength;
 
     context.save();
-    context.strokeStyle = state.isAligned
-      ? "rgba(120, 255, 190, 0.82)"
-      : "rgba(255, 183, 91, 0.62)";
+    context.strokeStyle = !activeScope
+      ? "rgba(255, 183, 91, 0.2)"
+      : aligned
+        ? "rgba(120, 255, 190, 0.82)"
+        : "rgba(255, 183, 91, 0.62)";
     context.lineWidth = state.isAligned ? 3 : 2;
     context.setLineDash([12, 8]);
     context.beginPath();
@@ -290,7 +297,7 @@ function drawTheodolites(context, state) {
     context.stroke();
 
     if (state.activeTheodoliteId === scope.id) {
-      context.strokeStyle = state.isAligned ? "#88f3bd" : "#ffd08b";
+      context.strokeStyle = aligned ? "#88f3bd" : "#ffd08b";
       context.lineWidth = 2;
       context.beginPath();
       context.arc(scope.x, scope.y - 1, 19, 0, Math.PI * 2);
@@ -448,6 +455,12 @@ export function drawScene(context, state) {
       `NETWORK ${world.bridgeProgress.completedIds.length}/${world.bridges.length}`,
       CANVAS_WIDTH - 24,
       progressY - 9,
+    );
+    context.fillStyle = "#f3d9bd";
+    context.fillText(
+      `ALIGNMENT ${Math.min(world.alignmentProgress.nextOrder, world.alignmentStages.length)}/${world.alignmentStages.length}`,
+      CANVAS_WIDTH - 24,
+      progressY + 28,
     );
     world.bridges.forEach((item, index) => {
       context.fillStyle = item.complete ? "#80e3ba" : "#493c45";
