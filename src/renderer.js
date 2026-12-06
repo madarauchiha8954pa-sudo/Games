@@ -139,7 +139,7 @@ function drawVents(context, world, elapsed) {
   }
 }
 
-function drawCalderaFeatures(context, world) {
+function drawCalderaFeatures(context, world, elapsed) {
   for (const zone of world.safeZones) {
     context.fillStyle = "rgba(110, 231, 183, 0.16)";
     context.fillRect(zone.x, zone.y, zone.width, zone.height);
@@ -187,6 +187,33 @@ function drawCalderaFeatures(context, world) {
       obstacle.width - 8,
       obstacle.height - 8
     );
+  }
+
+  for (const crust of world.temporaryCrust ?? []) {
+    if (crust.phase === "dormant") continue;
+    if (crust.phase === "warning") {
+      context.save();
+      context.globalAlpha = 0.35 + (Math.sin(elapsed * 12) + 1) * 0.25;
+      context.strokeStyle = "#ffd26e";
+      context.lineWidth = 3;
+      context.setLineDash([6, 5]);
+      context.strokeRect(crust.x, crust.y, crust.width, crust.height);
+      context.setLineDash([]);
+      context.restore();
+      continue;
+    }
+
+    context.fillStyle = crust.phase === "crumbling" ? "#8d5948" : "#554751";
+    context.fillRect(crust.x, crust.y, crust.width, crust.height);
+    context.fillStyle = crust.phase === "crumbling" ? "#ffb36e" : "#b69a87";
+    context.fillRect(crust.x, crust.y, crust.width, 4);
+    context.strokeStyle = crust.phase === "crumbling" ? "#ffcf74" : "#342c37";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(crust.x + 6, crust.y + 7);
+    context.lineTo(crust.x + crust.width / 2, crust.y + crust.height - 4);
+    context.lineTo(crust.x + crust.width - 7, crust.y + 8);
+    context.stroke();
   }
 }
 
@@ -359,7 +386,7 @@ export function drawScene(context, state) {
   }
 
   drawVents(context, world, elapsed);
-  drawCalderaFeatures(context, world);
+  drawCalderaFeatures(context, world, elapsed);
   drawBridges(context, state);
   drawTheodolites(context, state);
   drawBlocks(context, state);

@@ -9,7 +9,12 @@ export function updateBridges(state) {
     const pathClear = blockers.every((id) => (
       !state.world.alignmentObstacles.some((obstacle) => obstacle.id === id && obstacle.blocking)
     ));
-    const canBuild = state.isAligned && paired && hazardsClear && pathClear;
+    const crustsClear = (bridge.crustIds ?? []).every((id) => (
+      !(state.world.temporaryCrust ?? []).some(
+        (crust) => crust.id === id && (crust.phase === "formed" || crust.phase === "crumbling"),
+      )
+    ));
+    const canBuild = state.angleAligned && paired && hazardsClear && pathClear && crustsClear;
     bridge.stability = canBuild ? Math.round(state.alignment * 100) : 0;
     bridge.active = canBuild && bridge.stability >= 87;
     if (bridge.active !== wasActive) {

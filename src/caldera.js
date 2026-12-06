@@ -32,6 +32,32 @@ function isBlockedBy(obstacle, scope, partner) {
   );
 }
 
+function updateTemporaryCrust(world, elapsed) {
+  for (const crust of world.temporaryCrust ?? []) {
+    if (elapsed < crust.startAt) {
+      crust.phase = "dormant";
+      continue;
+    }
+    const time = (elapsed - crust.startAt) % crust.period;
+    const warningEnd = crust.warningDuration;
+    const formedEnd = warningEnd + crust.formedDuration;
+    const crumblingEnd = formedEnd + crust.crumblingDuration;
+    if (time < warningEnd) crust.phase = "warning";
+    else if (time < formedEnd) crust.phase = "formed";
+    else if (time < crumblingEnd) crust.phase = "crumbling";
+    else crust.phase = "dormant";
+  }
+}
+
+function isCrustBlocking(crust, scope, partner) {
+  return (crust.phase === "formed" || crust.phase === "crumbling")
+    && segmentIntersectsRectangle(
+      { x: scope.x, y: scope.y },
+      { x: partner.x, y: partner.y },
+      crust,
+    );
+}
+
 function updateSafeZone(state) {
   if (!state.input.safeZonePressed) return;
   state.input.safeZonePressed = false;
@@ -54,8 +80,6 @@ function updateSafeZone(state) {
 
 export function updateCaldera(state) {
   const { world } = state;
-  if (world.rotatingPlatforms.length === 0) return;
-
   for (const platform of world.rotatingPlatforms) {
     const motion = state.elapsed * platform.speed;
     platform.angle = Math.sin(motion) * 0.42;
@@ -66,10 +90,12 @@ export function updateCaldera(state) {
     obstacle.blocking = (state.elapsed + obstacle.phaseOffset) % obstacle.period
       < obstacle.blockedDuration;
   }
+  updateTemporaryCrust(world, state.elapsed);
 
   state.alignmentObstructed = world.theodolites.some((scope) => {
     const partner = world.theodolites.find(({ id }) => id === scope.partnerId);
-    return world.alignmentObstacles.some((obstacle) => isBlockedBy(obstacle, scope, partner));
+    return world.alignmentObstacles.some((obstacle) => isBlockedBy(obstacle, scope, partner))
+      || (world.temporaryCrust ?? []).some((crust) => isCrustBlocking(crust, scope, partner));
   });
   state.isAligned = state.angleAligned && !state.alignmentObstructed;
   updateSafeZone(state);

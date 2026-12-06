@@ -40,7 +40,7 @@ test("all three levels provide connected routes and their required mechanics", (
 
 test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () => {
   const state = createLevelState(0);
-  state.isAligned = true;
+  state.angleAligned = true;
   state.alignment = 1;
   for (const block of state.world.blocks) {
     block.locked = true;
@@ -50,11 +50,11 @@ test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () =
   updateBridges(state);
   assert.equal(state.world.bridges[0].active, true);
 
-  state.isAligned = false;
+  state.angleAligned = false;
   updateBridges(state);
   assert.equal(state.world.bridges[0].active, false);
 
-  state.isAligned = true;
+  state.angleAligned = true;
   state.world.vents[0].phase = "active";
   updateBridges(state);
   assert.equal(state.world.bridges[0].active, false);
@@ -112,6 +112,29 @@ test("caldera shutters block lasers until their opening window", () => {
   state.elapsed = 13;
   updateCaldera(state);
   assert.notEqual(state.world.rotatingPlatforms[0].angle, initialAngle);
+});
+
+test("temporary crust warns, obstructs its route, then clears it again", () => {
+  const state = createLevelState(3);
+  state.angleAligned = true;
+  state.alignment = 1;
+  for (const block of state.world.blocks) {
+    block.locked = true;
+    block.pairedWith = "paired";
+  }
+
+  const crust = state.world.temporaryCrust[0];
+  state.elapsed = crust.startAt + crust.warningDuration + 0.1;
+  updateCaldera(state);
+  updateBridges(state);
+  assert.equal(crust.phase, "formed");
+  assert.equal(state.world.bridges[0].active, false);
+
+  state.elapsed = crust.startAt + crust.warningDuration + crust.formedDuration + crust.crumblingDuration + 0.1;
+  updateCaldera(state);
+  updateBridges(state);
+  assert.equal(crust.phase, "dormant");
+  assert.equal(state.world.bridges[0].active, true);
 });
 
 test("level completion unlocks the next level and loading resets gameplay state", () => {
