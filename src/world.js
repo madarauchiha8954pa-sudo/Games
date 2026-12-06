@@ -70,8 +70,104 @@ function createLevelTwoWorld() {
   };
 }
 
+function createLevelThreeWorld() {
+  return {
+    width: 960,
+    height: 540,
+    floorY: 430,
+    platforms: [
+      { x: 0, y: 430, width: 210, height: 110, kind: "basalt" },
+      { x: 350, y: 430, width: 80, height: 110, kind: "basalt" },
+      { x: 565, y: 430, width: 80, height: 110, kind: "basalt" },
+      { x: 820, y: 430, width: 140, height: 110, kind: "basalt" },
+      { x: 30, y: 354, width: 76, height: 16, kind: "ledge" },
+      { x: 848, y: 354, width: 74, height: 16, kind: "ledge" },
+    ],
+    chasms: [{ x: 210, width: 140 }, { x: 430, width: 135 }, { x: 645, width: 175 }],
+    theodolites: [
+      { id: "caldera-west-1", side: "west", x: 188, y: 390, angle: 0.21, targetAngle: 0, polarity: "positive" },
+      { id: "caldera-east-1", side: "east", x: 367, y: 390, angle: Math.PI - 0.2, targetAngle: Math.PI, polarity: "negative" },
+      { id: "caldera-west-2", side: "west", x: 410, y: 390, angle: 0.23, targetAngle: 0, polarity: "positive" },
+      { id: "caldera-east-2", side: "east", x: 584, y: 390, angle: Math.PI - 0.19, targetAngle: Math.PI, polarity: "negative" },
+      { id: "caldera-west-3", side: "west", x: 626, y: 390, angle: 0.18, targetAngle: 0, polarity: "positive" },
+      { id: "caldera-east-3", side: "east", x: 842, y: 390, angle: Math.PI - 0.22, targetAngle: Math.PI, polarity: "negative" },
+    ],
+    blocks: [
+      { id: "caldera-amber-1", polarity: "positive", x: 8, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "caldera-cyan-1", polarity: "negative", x: 39, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "caldera-amber-2", polarity: "positive", x: 70, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "caldera-cyan-2", polarity: "negative", x: 101, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "caldera-amber-3", polarity: "positive", x: 132, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+      { id: "caldera-cyan-3", polarity: "negative", x: 163, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
+    ],
+    bridges: [
+      { id: "caldera-west-viaduct", x: 210, y: 407, width: 140, height: 23, active: false, stability: 0 },
+      { id: "caldera-middle-viaduct", x: 430, y: 407, width: 135, height: 23, active: false, stability: 0 },
+      { id: "caldera-east-viaduct", x: 645, y: 407, width: 175, height: 23, active: false, stability: 0 },
+    ],
+    rotatingPlatforms: [
+      { id: "west-crust", x: 366, y: 356, width: 48, height: 12, angle: 0, speed: 0.65 },
+      { id: "middle-crust", x: 579, y: 352, width: 50, height: 12, angle: 0.4, speed: -0.52 },
+      { id: "east-crust", x: 738, y: 360, width: 58, height: 12, angle: 0.1, speed: 0.78 },
+    ],
+    safeZones: [
+      { x: 62, y: 424, width: 76, height: 6, label: "WEST SAFE ZONE" },
+      { x: 352, y: 424, width: 76, height: 6, label: "CALDERA 1" },
+      { x: 567, y: 424, width: 76, height: 6, label: "CALDERA 2" },
+      { x: 844, y: 424, width: 92, height: 6, label: "EAST SAFE ZONE" },
+    ],
+    alignmentObstacles: [
+      { x: 270, y: 376, width: 16, height: 34 },
+      { x: 483, y: 371, width: 18, height: 39 },
+      { x: 710, y: 377, width: 16, height: 33 },
+    ],
+    vents: [
+      {
+        id: "caldera-west-vent",
+        x: 100,
+        originX: 100,
+        travel: 48,
+        travelPeriod: 6.5,
+        y: 430,
+        width: 36,
+        height: 34,
+        startAt: 16,
+        warningDuration: 2,
+        activeDuration: 3,
+        cooldown: 6,
+        phase: "dormant",
+      },
+      {
+        id: "caldera-east-vent",
+        x: 856,
+        originX: 856,
+        travel: 35,
+        travelPeriod: 5.5,
+        y: 430,
+        width: 36,
+        height: 34,
+        startAt: 28,
+        warningDuration: 2,
+        activeDuration: 3,
+        cooldown: 7,
+        phase: "dormant",
+      },
+    ],
+    spawn: { x: 28, y: 380 },
+    decorations: [
+      { x: 224, y: 389, size: 15 },
+      { x: 332, y: 384, size: 13 },
+      { x: 444, y: 385, size: 15 },
+      { x: 550, y: 383, size: 14 },
+      { x: 657, y: 385, size: 13 },
+      { x: 806, y: 388, size: 15 },
+    ],
+  };
+}
+
 export function createWorld(levelIndex = 0) {
   if (levelIndex === 1) return createLevelTwoWorld();
+  if (levelIndex === 2) return createLevelThreeWorld();
   return {
     width: 960,
     height: 540,
@@ -94,6 +190,9 @@ export function createWorld(levelIndex = 0) {
     bridges: [
       { id: "alignment-viaduct", x: 385, y: 407, width: 190, height: 23, active: false, stability: 0 },
     ],
+    rotatingPlatforms: [],
+    safeZones: [],
+    alignmentObstacles: [],
     vents: [
       {
         id: "west-vent",

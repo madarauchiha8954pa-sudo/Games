@@ -95,6 +95,32 @@ function drawVents(context, world, elapsed) {
   }
 }
 
+function drawCalderaFeatures(context, world) {
+  for (const zone of world.safeZones) {
+    context.fillStyle = "rgba(110, 231, 183, 0.16)";
+    context.fillRect(zone.x, zone.y, zone.width, zone.height);
+    context.fillStyle = "rgba(164, 245, 207, 0.7)";
+    context.font = "bold 9px Segoe UI, sans-serif";
+    context.fillText(zone.label, zone.x, zone.y - 7);
+  }
+  for (const platform of world.rotatingPlatforms) {
+    context.save();
+    context.translate(platform.x + platform.width / 2, platform.y + platform.height / 2);
+    context.rotate(platform.angle);
+    context.fillStyle = "#877667";
+    context.fillRect(-platform.width / 2, -platform.height / 2, platform.width, platform.height);
+    context.fillStyle = "#c1a68b";
+    context.fillRect(-platform.width / 2, -platform.height / 2, platform.width, 3);
+    context.restore();
+  }
+  for (const obstacle of world.alignmentObstacles) {
+    context.fillStyle = "#352e34";
+    context.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    context.fillStyle = "#a36a4e";
+    context.fillRect(obstacle.x + 4, obstacle.y + 4, obstacle.width - 8, obstacle.height - 8);
+  }
+}
+
 function drawPlayer(context, player) {
   if (player.invulnerability > 0 && Math.floor(player.invulnerability * 12) % 2 === 0) return;
   context.fillStyle = "rgba(12, 9, 12, 0.34)";
@@ -210,6 +236,7 @@ export function drawScene(context, state) {
   }
   for (const platform of world.platforms) drawPlatform(context, platform);
   drawVents(context, world, elapsed);
+  drawCalderaFeatures(context, world);
   drawBridges(context, state);
   drawTheodolites(context, state);
   drawBlocks(context, state);
