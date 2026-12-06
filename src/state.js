@@ -33,5 +33,9 @@ export function createGameState() {
     alignment: 0,
     isAligned: false,
     tutorialStep: 0,
+    progress: {
+      completedLevels: [],
+      unlockedLevelIndex: 0,
+    },
   };
 }

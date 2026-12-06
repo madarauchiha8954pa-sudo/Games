@@ -247,7 +247,8 @@ export function drawScene(context, state) {
   context.fillText("MAGMA THEODOLITE", 28, 42);
   context.fillStyle = "#ecd7be";
   context.font = "14px Segoe UI, sans-serif";
-  context.fillText(`The Alignment Chamber · Level ${state.levelIndex + 1}`, 28, 66);
+  const levelNames = ["The Alignment Chamber", "The Volcanic Crossing", "The Shattered Caldera"];
+  context.fillText(`${levelNames[state.levelIndex]} · Level ${state.levelIndex + 1}`, 28, 66);
   context.fillStyle = state.isAligned ? "#8ff1bc" : "#f2c38f";
   context.fillText(`ALIGNMENT ${Math.round(state.alignment * 100)}%`, 28, 90);
   const bridge = world.bridges.find((item) => item.active);
@@ -265,10 +266,10 @@ export function drawScene(context, state) {
     context.textAlign = "center";
     context.fillStyle = "#ffca88";
     context.font = "bold 34px Segoe UI, sans-serif";
-    context.fillText("CHAMBER SURVEY COMPLETE", CANVAS_WIDTH / 2, 238);
+    context.fillText("SURVEY COMPLETE", CANVAS_WIDTH / 2, 238);
     context.fillStyle = "#f7e9d8";
     context.font = "18px Segoe UI, sans-serif";
-    context.fillText("The stable viaduct connects both platforms.", CANVAS_WIDTH / 2, 274);
+    context.fillText(`${levelNames[state.levelIndex]} connected by stable viaducts.`, CANVAS_WIDTH / 2, 274);
     context.textAlign = "left";
   }
 }

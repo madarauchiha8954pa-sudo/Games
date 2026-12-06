@@ -1,4 +1,5 @@
 import { allBlocksPaired } from "./blocks.js";
+import { markLevelComplete } from "./progression.js";
 
 export function updateTutorial(state) {
   if (state.screen === "complete") return;
@@ -22,5 +23,6 @@ export function updateTutorial(state) {
     state.screen = "complete";
     state.objective = "Alignment Chamber complete.";
     state.lastMessage = "Survey complete. The laser viaduct is stable.";
+    markLevelComplete(state, 0);
   }
 }

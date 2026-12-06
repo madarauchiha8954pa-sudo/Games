@@ -8,7 +8,7 @@ import { updateBlocks } from "./blocks.js";
 import { updateBridges } from "./bridges.js";
 import { updateHazards } from "./hazards.js";
 import { updateTutorial } from "./tutorial.js";
-import { updateLevelTwoObjective } from "./objectives.js";
+import { updateLevelThreeObjective, updateLevelTwoObjective } from "./objectives.js";
 import { updateCaldera } from "./caldera.js";
 
 const canvas = document.querySelector("#game-canvas");
@@ -38,13 +38,16 @@ function frame(timestamp) {
     updateHazards(state, delta);
     if (state.levelIndex === 0) updateTutorial(state);
     if (state.levelIndex === 1) updateLevelTwoObjective(state);
+    if (state.levelIndex === 2) updateLevelThreeObjective(state);
   }
   drawScene(context, state);
   objective.textContent = state.objective;
   status.textContent = state.lastMessage;
-  levelLabel.textContent = state.levelIndex === 1
-    ? "LEVEL 2 · THE VOLCANIC CROSSING"
-    : "LEVEL 1 · THE ALIGNMENT CHAMBER";
+  levelLabel.textContent = [
+    "LEVEL 1 · THE ALIGNMENT CHAMBER",
+    "LEVEL 2 · THE VOLCANIC CROSSING",
+    "LEVEL 3 · THE SHATTERED CALDERA",
+  ][state.levelIndex];
   requestAnimationFrame(frame);
 }
 
