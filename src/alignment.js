@@ -1,10 +1,7 @@
 import { segmentIntersectsRectangle } from "./caldera.js";
+import { angularError, MAX_ANGLE_ERROR } from "./theodolite.js";
 
-const MAX_STAGE_ERROR = 0.045;
-
-function angularError(angle, target) {
-  return Math.abs(Math.atan2(Math.sin(angle - target), Math.cos(angle - target)));
-}
+const MAX_STAGE_ERROR = MAX_ANGLE_ERROR;
 
 function stageHasObstruction(state, stage, scopes) {
   const [start, end] = scopes;
@@ -40,8 +37,8 @@ export function updateAlignmentPuzzle(state) {
   }
   const errors = scopes.map((scope) => angularError(scope.angle, scope.targetAngle));
   const error = errors.reduce((sum, item) => sum + item, 0) / errors.length;
-  stage.alignment = Math.max(0, 1 - error / 0.35);
   stage.angleAligned = errors.every((item) => item <= MAX_STAGE_ERROR);
+  stage.alignment = stage.angleAligned ? 1 : Math.max(0, 1 - error / 0.35);
   stage.obstructed = stageHasObstruction(state, stage, scopes);
   stage.ready = stage.angleAligned && !stage.obstructed && stage.alignment >= 0.87;
 

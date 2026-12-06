@@ -1,3 +1,4 @@
+import { angularError, isTheodoliteAligned } from "./theodolite.js";
 
 export const CANVAS_WIDTH = 960;
 export const CANVAS_HEIGHT = 540;
@@ -259,11 +260,16 @@ function drawTheodolites(context, state) {
       ({ id }) => id === scope.partnerId
     );
     const activeScope = !activeStage || activeStage.scopeIds.includes(scope.id);
-    const aligned = activeScope && state.isAligned;
+    const aligned = activeScope
+      && isTheodoliteAligned(scope)
+      && (!partner || isTheodoliteAligned(partner))
+      && !state.alignmentObstructed;
 
-    const beamLength = 420;
-    const endX = partner?.x ?? scope.x + Math.cos(scope.angle) * beamLength;
-    const endY = partner?.y ?? scope.y + Math.sin(scope.angle) * beamLength;
+    const beamLength = partner
+      ? Math.hypot(partner.x - scope.x, partner.y - scope.y)
+      : 420;
+    const endX = scope.x + Math.cos(scope.angle) * beamLength;
+    const endY = scope.y + Math.sin(scope.angle) * beamLength;
 
     context.save();
     context.strokeStyle = !activeScope
@@ -271,7 +277,7 @@ function drawTheodolites(context, state) {
       : aligned
         ? "rgba(120, 255, 190, 0.82)"
         : "rgba(255, 183, 91, 0.62)";
-    context.lineWidth = state.isAligned ? 3 : 2;
+    context.lineWidth = aligned ? 3 : 2;
     context.setLineDash([12, 8]);
     context.beginPath();
     context.moveTo(scope.x, scope.y);
@@ -297,7 +303,7 @@ function drawTheodolites(context, state) {
     context.stroke();
 
     if (state.activeTheodoliteId === scope.id) {
-      context.strokeStyle = aligned ? "#88f3bd" : "#ffd08b";
+      context.strokeStyle = isTheodoliteAligned(scope) ? "#88f3bd" : "#ffd08b";
       context.lineWidth = 2;
       context.beginPath();
       context.arc(scope.x, scope.y - 1, 19, 0, Math.PI * 2);
@@ -476,7 +482,18 @@ export function drawScene(context, state) {
 
   if (state.alignmentObstructed) {
     context.fillStyle = "#ffb66d";
-    context.fillText("LASER PATH OBSTRUCTED", 28, 156);
+    context.fillText("LASER PATH OBSTRUCTED", 28, 178);
+  }
+  const activeScope = world.theodolites.find(({ id }) => id === state.activeTheodoliteId);
+  if (activeScope) {
+    const errorDegrees = angularError(activeScope.angle, activeScope.targetAngle) * 180 / Math.PI;
+    context.fillStyle = isTheodoliteAligned(activeScope) ? "#8ff1bc" : "#f2c38f";
+    context.font = "bold 12px Segoe UI, sans-serif";
+    context.fillText(
+      `${activeScope.id.toUpperCase()} SCOPE · ${isTheodoliteAligned(activeScope) ? "AIM ALIGNED" : `AIM ERROR ${errorDegrees.toFixed(1)}°`}`,
+      28,
+      156,
+    );
   }
   if (world.bridgeProgress) {
     const progressY = 34;

@@ -9,6 +9,7 @@ import { updateLevelFourObjective } from "../src/objectives.js";
 import { updatePlayer } from "../src/physics.js";
 import { loadLevel, loadProgress, markLevelComplete } from "../src/progression.js";
 import { createGameState } from "../src/state.js";
+import { updateTheodolites } from "../src/theodolite.js";
 import { createWorld } from "../src/world.js";
 
 function createLevelState(levelIndex) {
@@ -98,6 +99,21 @@ test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () =
   state.world.vents[0].phase = "active";
   updateBridges(state);
   assert.equal(state.world.bridges[0].active, false);
+});
+
+test("theodolites turn aligned only when every target is within the aiming tolerance", () => {
+  const state = createLevelState(0);
+  const [west, east] = state.world.theodolites;
+  west.angle = west.targetAngle - 0.04;
+  east.angle = east.targetAngle + 0.04;
+  updateTheodolites(state, 0);
+  assert.equal(state.isAligned, true);
+  assert.equal(state.alignment, 1);
+
+  east.angle = east.targetAngle + 0.06;
+  updateTheodolites(state, 0);
+  assert.equal(state.isAligned, false);
+  assert.equal(state.alignment < 1, true);
 });
 
 test("vent warnings precede eruptions", () => {

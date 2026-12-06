@@ -1,5 +1,13 @@
 const AIM_SPEED = 1.15;
-const MAX_ANGLE_ERROR = 0.045;
+export const MAX_ANGLE_ERROR = 0.045;
+
+export function angularError(angle, target) {
+  return Math.abs(Math.atan2(Math.sin(angle - target), Math.cos(angle - target)));
+}
+
+export function isTheodoliteAligned(scope) {
+  return angularError(scope.angle, scope.targetAngle) <= MAX_ANGLE_ERROR;
+}
 
 function distanceTo(player, theodolite) {
   const centerX = player.x + player.width / 2;
@@ -47,10 +55,12 @@ export function updateTheodolites(state, delta) {
     if (direction !== 0) state.lastMessage = "Fine-tune the beam until the alignment indicator turns green.";
   }
 
-  const errors = world.theodolites.map((item) => Math.abs(item.angle - item.targetAngle));
-  state.alignment = errors.length === 0
-    ? 0
-    : Math.max(0, 1 - errors.reduce((sum, error) => sum + error, 0) / errors.length / 0.35);
-  state.angleAligned = errors.every((error) => error <= MAX_ANGLE_ERROR);
+  const errors = world.theodolites.map((item) => angularError(item.angle, item.targetAngle));
+  state.angleAligned = world.theodolites.every(isTheodoliteAligned);
+  state.alignment = state.angleAligned
+    ? 1
+    : errors.length === 0
+      ? 0
+      : Math.max(0, 1 - errors.reduce((sum, error) => sum + error, 0) / errors.length / 0.35);
   state.isAligned = state.angleAligned && !state.alignmentObstructed;
 }

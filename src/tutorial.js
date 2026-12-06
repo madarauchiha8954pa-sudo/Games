@@ -8,7 +8,7 @@ export function updateTutorial(state) {
 
   if (!state.isAligned) {
     state.tutorialStep = 1;
-    state.objective = "1 / 3 · Calibrate both theodolites until alignment reaches 100%.";
+    state.objective = "1 / 3 · Operate a scope with E; aim with ←/→, then press Q to tune its partner until both beams turn green.";
   } else if (!paired) {
     state.tutorialStep = 2;
     state.objective = "2 / 3 · Pair the amber (+) and cyan (−) blocks.";
