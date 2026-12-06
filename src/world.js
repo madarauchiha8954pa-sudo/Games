@@ -10,6 +10,10 @@ export function createWorld() {
       { x: 720, y: 354, width: 128, height: 16, kind: "ledge" },
     ],
     chasms: [{ x: 385, width: 190 }],
+    theodolites: [
+      { id: "west", x: 350, y: 390, angle: 0, targetAngle: 0, polarity: "positive" },
+      { id: "east", x: 610, y: 390, angle: Math.PI, targetAngle: Math.PI, polarity: "negative" },
+    ],
     vents: [],
     decorations: [
       { x: 72, y: 307, size: 23 },

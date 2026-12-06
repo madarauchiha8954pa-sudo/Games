@@ -91,6 +91,45 @@ function drawPlayer(context, player) {
   context.fillRect(player.x + 17, player.y + 7, 3, 3);
 }
 
+function drawTheodolites(context, state) {
+  for (const scope of state.world.theodolites) {
+    const beamLength = 420;
+    const endX = scope.x + Math.cos(scope.angle) * beamLength;
+    const endY = scope.y + Math.sin(scope.angle) * beamLength;
+    context.save();
+    context.strokeStyle = state.isAligned ? "rgba(120, 255, 190, 0.82)" : "rgba(255, 183, 91, 0.62)";
+    context.lineWidth = state.isAligned ? 3 : 2;
+    context.setLineDash([12, 8]);
+    context.beginPath();
+    context.moveTo(scope.x, scope.y);
+    context.lineTo(endX, endY);
+    context.stroke();
+    context.setLineDash([]);
+
+    context.fillStyle = "#1c2026";
+    context.fillRect(scope.x - 12, scope.y - 12, 24, 21);
+    context.fillStyle = scope.polarity === "positive" ? "#ffb95e" : "#7dd9f3";
+    context.beginPath();
+    context.arc(scope.x, scope.y - 1, 7, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = "#d1b995";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(scope.x, scope.y - 1);
+    context.lineTo(scope.x + Math.cos(scope.angle) * 17, scope.y + Math.sin(scope.angle) * 17 - 1);
+    context.stroke();
+
+    if (state.activeTheodoliteId === scope.id) {
+      context.strokeStyle = state.isAligned ? "#88f3bd" : "#ffd08b";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(scope.x, scope.y - 1, 19, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
+  }
+}
+
 export function drawScene(context, state) {
   context.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
   const elapsed = state.elapsed;
@@ -109,6 +148,7 @@ export function drawScene(context, state) {
     context.fillRect(decoration.x - 4, 418, 8, 12);
   }
   for (const platform of world.platforms) drawPlatform(context, platform);
+  drawTheodolites(context, state);
   drawPlayer(context, state.player);
   context.fillStyle = "#f3a342";
   context.font = "bold 18px Segoe UI, sans-serif";
@@ -116,4 +156,6 @@ export function drawScene(context, state) {
   context.fillStyle = "#ecd7be";
   context.font = "14px Segoe UI, sans-serif";
   context.fillText(`The Alignment Chamber · Level ${state.levelIndex + 1}`, 28, 66);
+  context.fillStyle = state.isAligned ? "#8ff1bc" : "#f2c38f";
+  context.fillText(`ALIGNMENT ${Math.round(state.alignment * 100)}%`, 28, 90);
 }

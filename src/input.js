@@ -15,6 +15,9 @@ export function bindInput(state, canvas) {
     if (action === "jump" && pressed && !state.input.jump) {
       state.input.jumpPressed = true;
     }
+    if (action === "interact" && pressed && !state.input.interact) {
+      state.input.interactPressed = true;
+    }
     state.input[action] = pressed;
     if (action === "jump" || action === "aimLeft" || action === "aimRight") {
       event.preventDefault();

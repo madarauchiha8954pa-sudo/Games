@@ -20,8 +20,11 @@ export function createGameState() {
       jump: false,
       jumpPressed: false,
       interact: false,
+      interactPressed: false,
       aimLeft: false,
       aimRight: false,
     },
+    activeTheodoliteId: null,
+    alignment: 0,
   };
 }

@@ -1,0 +1,46 @@
+const AIM_SPEED = 1.15;
+const MAX_ANGLE_ERROR = 0.045;
+
+function distanceTo(player, theodolite) {
+  const centerX = player.x + player.width / 2;
+  const centerY = player.y + player.height / 2;
+  return Math.hypot(centerX - theodolite.x, centerY - theodolite.y);
+}
+
+export function updateTheodolites(state, delta) {
+  const { input, world } = state;
+  if (input.interactPressed) {
+    if (state.activeTheodoliteId) {
+      state.activeTheodoliteId = null;
+      state.lastMessage = "Theodolite control released.";
+    } else {
+      const nearest = world.theodolites
+        .map((scope) => ({ scope, distance: distanceTo(state.player, scope) }))
+        .filter((entry) => entry.distance <= 76)
+        .sort((a, b) => a.distance - b.distance)[0];
+      if (nearest) {
+        state.activeTheodoliteId = nearest.scope.id;
+        state.lastMessage = `Operating ${nearest.scope.id} theodolite. Use the arrow keys to calibrate.`;
+      } else {
+        state.lastMessage = "Move closer to a theodolite before operating it.";
+      }
+    }
+  }
+  input.interactPressed = false;
+
+  const scope = world.theodolites.find(({ id }) => id === state.activeTheodoliteId);
+  if (scope) {
+    const direction = Number(input.aimRight) - Number(input.aimLeft);
+    const limit = scope.id === "west" ? Math.PI / 4 : Math.PI - Math.PI / 4;
+    const minAngle = scope.id === "west" ? -limit : limit;
+    const maxAngle = scope.id === "west" ? limit : Math.PI * 2 - limit;
+    scope.angle = Math.max(minAngle, Math.min(maxAngle, scope.angle + direction * AIM_SPEED * delta));
+    if (direction !== 0) state.lastMessage = "Fine-tune the beam until the alignment indicator turns green.";
+  }
+
+  const errors = world.theodolites.map((item) => Math.abs(item.angle - item.targetAngle));
+  state.alignment = errors.length === 0
+    ? 0
+    : Math.max(0, 1 - errors.reduce((sum, error) => sum + error, 0) / errors.length / 0.35);
+  state.isAligned = errors.every((error) => error <= MAX_ANGLE_ERROR);
+}
