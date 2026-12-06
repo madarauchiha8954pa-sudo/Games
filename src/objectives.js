@@ -1,4 +1,5 @@
-import { allBlocksPaired } from "./blocks.js";
+import { allBlocksPaired, isPairLocked } from "./blocks.js";
+import { isBridgeNetworkConnected } from "./bridges.js";
 import { markLevelComplete } from "./progression.js";
 
 export function updateLevelTwoObjective(state) {
@@ -42,5 +43,32 @@ export function updateLevelThreeObjective(state) {
     state.objective = "Shattered Caldera complete.";
     state.lastMessage = "All three viaducts are stable. The separated caldera platforms are connected.";
     markLevelComplete(state, 2);
+  }
+}
+
+export function updateLevelFourObjective(state) {
+  if (state.screen === "complete") return;
+  const { world } = state;
+  const order = world.bridgeProgress.nextOrder;
+  const bridge = world.bridges.find((item) => item.sequenceOrder === order);
+  const completeCount = world.bridgeProgress.completedIds.length;
+
+  if (!bridge) {
+    state.objective = "Core network complete. Find the volcanic exit.";
+    return;
+  }
+
+  if (!isPairLocked(world, bridge.requiredPairId)) {
+    state.objective = `${order} / 4 · Pair the matching +/− blocks marked for circuit ${order}.`;
+  } else if (!state.angleAligned) {
+    state.objective = `${order} / 4 · Calibrate the active core scopes; use Q to switch instruments.`;
+  } else if (!bridge.ready) {
+    state.objective = `${order} / 4 · Wait for vent and crust hazards to clear (${completeCount}/4 viaducts registered).`;
+  } else {
+    state.objective = `${order} / 4 · At the control point, press R to lock viaduct ${order}.`;
+  }
+
+  if (isBridgeNetworkConnected(world)) {
+    state.objective = "All core viaducts registered. The volcanic exit can be reached.";
   }
 }

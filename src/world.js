@@ -216,12 +216,13 @@ function createLevelFourWorld() {
       { id: "core-cyan-4", pairId: "core-pair-4", polarity: "negative", x: 777, y: 408, width: 24, height: 22, pairedWith: null, locked: false },
     ],
     bridges: [
-      { id: "core-viaduct-1", requiredPairId: "core-pair-1", fromNode: "outer", toNode: "shelf-1", x: 185, y: 407, width: 130, height: 23, active: false, stability: 0, crustIds: ["core-crust-1"] },
-      { id: "core-viaduct-2", requiredPairId: "core-pair-2", fromNode: "shelf-1", toNode: "shelf-2", x: 390, y: 407, width: 130, height: 23, active: false, stability: 0, crustIds: ["core-crust-2"] },
-      { id: "core-viaduct-3", requiredPairId: "core-pair-3", fromNode: "shelf-2", toNode: "shelf-3", x: 595, y: 407, width: 140, height: 23, active: false, stability: 0, crustIds: ["core-crust-3"] },
-      { id: "core-viaduct-4", requiredPairId: "core-pair-4", fromNode: "shelf-3", toNode: "core", x: 810, y: 407, width: 80, height: 23, active: false, stability: 0, crustIds: ["core-crust-4"] },
+      { id: "core-viaduct-1", sequenceOrder: 1, controlPoint: { x: 170, y: 390 }, requiredPairId: "core-pair-1", fromNode: "outer", toNode: "shelf-1", x: 185, y: 407, width: 130, height: 23, active: false, stability: 0, crustIds: ["core-crust-1"] },
+      { id: "core-viaduct-2", sequenceOrder: 2, controlPoint: { x: 370, y: 390 }, requiredPairId: "core-pair-2", fromNode: "shelf-1", toNode: "shelf-2", x: 390, y: 407, width: 130, height: 23, active: false, stability: 0, crustIds: ["core-crust-2"] },
+      { id: "core-viaduct-3", sequenceOrder: 3, controlPoint: { x: 575, y: 390 }, requiredPairId: "core-pair-3", fromNode: "shelf-2", toNode: "shelf-3", x: 595, y: 407, width: 140, height: 23, active: false, stability: 0, crustIds: ["core-crust-3"] },
+      { id: "core-viaduct-4", sequenceOrder: 4, controlPoint: { x: 790, y: 390 }, requiredPairId: "core-pair-4", fromNode: "shelf-3", toNode: "core", x: 810, y: 407, width: 80, height: 23, active: false, stability: 0, crustIds: ["core-crust-4"] },
     ],
     bridgeNetwork: { entryNode: "outer", exitNode: "core" },
+    bridgeProgress: { nextOrder: 1, completedIds: [] },
     rotatingPlatforms: [],
     safeZones: [
       { x: 52, y: 424, width: 76, height: 6, label: "OUTER SHELF" },

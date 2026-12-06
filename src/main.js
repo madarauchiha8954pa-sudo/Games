@@ -8,7 +8,11 @@ import { updateBlocks } from "./blocks.js";
 import { updateBridges } from "./bridges.js";
 import { updateHazards } from "./hazards.js";
 import { updateTutorial } from "./tutorial.js";
-import { updateLevelThreeObjective, updateLevelTwoObjective } from "./objectives.js";
+import {
+  updateLevelFourObjective,
+  updateLevelThreeObjective,
+  updateLevelTwoObjective,
+} from "./objectives.js";
 import { updateCaldera } from "./caldera.js";
 import { loadLevel } from "./progression.js";
 
@@ -58,6 +62,7 @@ function frame(timestamp) {
     if (state.levelIndex === 0) updateTutorial(state);
     if (state.levelIndex === 1) updateLevelTwoObjective(state);
     if (state.levelIndex === 2) updateLevelThreeObjective(state);
+    if (state.levelIndex === 3) updateLevelFourObjective(state);
   }
   drawScene(context, state);
   objective.textContent = state.objective;

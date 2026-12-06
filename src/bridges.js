@@ -1,25 +1,85 @@
 import { allBlocksPaired, isPairLocked } from "./blocks.js";
 
+function bridgeReadiness(state, bridge, allPaired) {
+  const hazardsClear = state.world.vents.every((vent) => vent.phase === "dormant");
+  const blockersClear = (bridge.obstacleIds ?? []).every((id) => (
+    !state.world.alignmentObstacles.some((obstacle) => obstacle.id === id && obstacle.blocking)
+  ));
+  const crustsClear = (bridge.crustIds ?? []).every((id) => (
+    !(state.world.temporaryCrust ?? []).some(
+      (crust) => crust.id === id && (crust.phase === "formed" || crust.phase === "crumbling"),
+    )
+  ));
+  const correctBlocks = bridge.requiredPairId
+    ? isPairLocked(state.world, bridge.requiredPairId)
+    : allPaired;
+  const valid = state.angleAligned && correctBlocks && hazardsClear && blockersClear && crustsClear;
+  const stability = valid ? Math.round(state.alignment * 100) : 0;
+  return { valid: valid && stability >= 87, stability };
+}
+
+function updateSequencedBridges(state, allPaired) {
+  const { world, input } = state;
+  const currentOrder = world.bridgeProgress.nextOrder;
+  for (const bridge of world.bridges) {
+    if (bridge.complete) {
+      bridge.active = true;
+      bridge.stability = 100;
+      bridge.ready = true;
+      continue;
+    }
+    if (bridge.sequenceOrder !== currentOrder) {
+      bridge.active = false;
+      bridge.stability = 0;
+      bridge.ready = false;
+      continue;
+    }
+    const readiness = bridgeReadiness(state, bridge, allPaired);
+    bridge.stability = readiness.stability;
+    bridge.ready = readiness.valid;
+    bridge.active = false;
+  }
+
+  if (!input.constructPressed) return;
+  input.constructPressed = false;
+  const currentBridge = world.bridges.find(({ sequenceOrder }) => sequenceOrder === currentOrder);
+  if (!currentBridge) {
+    state.lastMessage = "All core viaduct sections are already commissioned.";
+    return;
+  }
+  const centerX = state.player.x + state.player.width / 2;
+  const centerY = state.player.y + state.player.height / 2;
+  if (Math.hypot(centerX - currentBridge.controlPoint.x, centerY - currentBridge.controlPoint.y) > 82) {
+    state.lastMessage = `Reach the control point for viaduct ${currentOrder} before locking it.`;
+    return;
+  }
+  if (!currentBridge.ready) {
+    state.lastMessage = `Viaduct ${currentOrder} is not ready. Check its polarity pair, aim, vents, and crust window.`;
+    return;
+  }
+
+  currentBridge.complete = true;
+  currentBridge.active = true;
+  currentBridge.completedAt = state.elapsed;
+  currentBridge.stability = 100;
+  world.bridgeProgress.completedIds.push(currentBridge.id);
+  world.bridgeProgress.nextOrder += 1;
+  state.lastMessage = `Viaduct ${currentOrder} registered. Proceed to the next basalt shelf.`;
+}
+
 export function updateBridges(state) {
   const allPaired = allBlocksPaired(state.world);
-  const hazardsClear = state.world.vents.every((vent) => vent.phase === "dormant");
+  if (state.world.bridgeProgress) {
+    updateSequencedBridges(state, allPaired);
+    return;
+  }
+
+  state.input.constructPressed = false;
   for (const bridge of state.world.bridges) {
     const wasActive = bridge.active;
-    const blockers = bridge.obstacleIds ?? [];
-    const pathClear = blockers.every((id) => (
-      !state.world.alignmentObstacles.some((obstacle) => obstacle.id === id && obstacle.blocking)
-    ));
-    const crustsClear = (bridge.crustIds ?? []).every((id) => (
-      !(state.world.temporaryCrust ?? []).some(
-        (crust) => crust.id === id && (crust.phase === "formed" || crust.phase === "crumbling"),
-      )
-    ));
-    const correctBlocks = bridge.requiredPairId
-      ? isPairLocked(state.world, bridge.requiredPairId)
-      : allPaired;
-    const canBuild = state.angleAligned && correctBlocks && hazardsClear && pathClear && crustsClear;
-    bridge.stability = canBuild ? Math.round(state.alignment * 100) : 0;
-    bridge.active = canBuild && bridge.stability >= 87;
+    const readiness = bridgeReadiness(state, bridge, allPaired);
+    bridge.stability = readiness.stability;
+    bridge.active = readiness.valid;
     if (bridge.active !== wasActive) {
       state.lastMessage = bridge.active
         ? `Stable viaduct locked at ${bridge.stability}% integrity.`

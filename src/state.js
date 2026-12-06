@@ -26,6 +26,8 @@ export function createGameState() {
       nextScopePressed: false,
       safeZone: false,
       safeZonePressed: false,
+      construct: false,
+      constructPressed: false,
       aimLeft: false,
       aimRight: false,
     },

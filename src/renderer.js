@@ -325,6 +325,10 @@ function drawBlocks(context, state) {
       block.x + block.width / 2,
       block.y + 16
     );
+    if (block.pairId) {
+      context.font = "bold 8px Segoe UI, sans-serif";
+      context.fillText(block.pairId.slice(-1), block.x + block.width - 4, block.y + 7);
+    }
   }
 
   context.textAlign = "left";
@@ -432,6 +436,26 @@ export function drawScene(context, state) {
   if (state.alignmentObstructed) {
     context.fillStyle = "#ffb66d";
     context.fillText("LASER PATH OBSTRUCTED", 28, 156);
+  }
+  if (world.bridgeProgress) {
+    const progressY = 34;
+    const progressWidth = world.bridges.length * 22;
+    const progressX = CANVAS_WIDTH - progressWidth - 26;
+    context.textAlign = "right";
+    context.fillStyle = "#ecd7be";
+    context.font = "bold 11px Segoe UI, sans-serif";
+    context.fillText(
+      `NETWORK ${world.bridgeProgress.completedIds.length}/${world.bridges.length}`,
+      CANVAS_WIDTH - 24,
+      progressY - 9,
+    );
+    world.bridges.forEach((item, index) => {
+      context.fillStyle = item.complete ? "#80e3ba" : "#493c45";
+      context.fillRect(progressX + index * 22, progressY, 16, 8);
+      context.strokeStyle = "#f3d9bd";
+      context.strokeRect(progressX + index * 22, progressY, 16, 8);
+    });
+    context.textAlign = "left";
   }
 
   if (state.screen === "complete") {

@@ -4,6 +4,7 @@ import { isBridgeNetworkConnected, updateBridges } from "../src/bridges.js";
 import { allBlocksPaired, isPairLocked } from "../src/blocks.js";
 import { updateCaldera } from "../src/caldera.js";
 import { updateHazards } from "../src/hazards.js";
+import { updateLevelFourObjective } from "../src/objectives.js";
 import { updatePlayer } from "../src/physics.js";
 import { loadLevel, markLevelComplete } from "../src/progression.js";
 import { createGameState } from "../src/state.js";
@@ -30,6 +31,14 @@ function pairAllBlocks(world) {
     pair[0].pairedWith = pair[1].id;
     pair[1].pairedWith = pair[0].id;
   }
+}
+
+function lockCircuit(world, pairId) {
+  const [positive, negative] = world.blocks.filter((block) => block.pairId === pairId);
+  positive.locked = true;
+  negative.locked = true;
+  positive.pairedWith = negative.id;
+  negative.pairedWith = positive.id;
 }
 
 test("all three levels provide connected routes and their required mechanics", () => {
@@ -145,7 +154,8 @@ test("temporary crust warns, obstructs its route, then clears it again", () => {
   updateCaldera(state);
   updateBridges(state);
   assert.equal(crust.phase, "dormant");
-  assert.equal(state.world.bridges[0].active, true);
+  assert.equal(state.world.bridges[0].ready, true);
+  assert.equal(state.world.bridges[0].active, false);
 });
 
 test("each core viaduct validates only its assigned polarity circuit", () => {
@@ -161,11 +171,20 @@ test("each core viaduct validates only its assigned polarity circuit", () => {
   assert.equal(isPairLocked(state.world, "core-pair-1"), true);
   assert.equal(allBlocksPaired(state.world), false);
   updateBridges(state);
-  assert.equal(state.world.bridges[0].active, true);
+  assert.equal(state.world.bridges[0].ready, true);
+  assert.equal(state.world.bridges[0].active, false);
   assert.equal(state.world.bridges[1].active, false);
+
+  state.player.x = state.world.bridges[0].controlPoint.x - state.player.width / 2;
+  state.player.y = state.world.bridges[0].controlPoint.y - state.player.height / 2;
+  state.input.constructPressed = true;
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].active, true);
 
   cyan.polarity = "positive";
   assert.equal(isPairLocked(state.world, "core-pair-1"), false);
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].active, true);
 });
 
 test("core bridge network connectivity requires every ordered segment", () => {
@@ -175,6 +194,33 @@ test("core bridge network connectivity requires every ordered segment", () => {
 
   world.bridges[2].fromNode = "disconnected-shelf";
   assert.equal(isBridgeNetworkConnected(world), false);
+});
+
+test("core bridge commissioning follows its ordered circuit and control point", () => {
+  const state = createLevelState(3);
+  state.angleAligned = true;
+  state.alignment = 1;
+  lockCircuit(state.world, "core-pair-1");
+  state.player.x = state.world.bridges[0].controlPoint.x - state.player.width / 2;
+  state.player.y = state.world.bridges[0].controlPoint.y - state.player.height / 2;
+
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].ready, true);
+  assert.equal(state.world.bridges[0].active, false);
+  assert.equal(state.world.bridges[1].ready, false);
+
+  state.input.constructPressed = true;
+  updateBridges(state);
+  assert.equal(state.world.bridgeProgress.nextOrder, 2);
+  assert.equal(state.world.bridges[0].complete, true);
+  assert.equal(state.world.bridges[0].active, true);
+  updateLevelFourObjective(state);
+  assert.match(state.objective, /circuit 2/);
+
+  state.angleAligned = false;
+  updateBridges(state);
+  assert.equal(state.world.bridges[0].active, true);
+  assert.equal(state.world.bridges[0].stability, 100);
 });
 
 test("level completion unlocks the next level and loading resets gameplay state", () => {
