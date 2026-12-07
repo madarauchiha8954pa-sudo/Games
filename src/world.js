@@ -165,6 +165,15 @@ function createLevelThreeWorld() {
         phase: "dormant",
       },
     ],
+    earthquakes: [
+      { id: "caldera-quake-west", startAt: 18, warningDuration: 2, activeDuration: 4, cooldown: 16, period: 22, phase: "dormant" },
+      { id: "caldera-quake-east", startAt: 31, warningDuration: 2.25, activeDuration: 3.5, cooldown: 18, period: 24, phase: "dormant" },
+    ],
+    fallingRocks: [
+      { id: "west-fall", x: 278, y: 80, originY: 80, targetY: 430, width: 18, height: 18, startAt: 20, warningDuration: 1.8, fallDuration: 1.2, cooldown: 12, period: 15, phase: "dormant" },
+      { id: "middle-fall", x: 502, y: 80, originY: 80, targetY: 430, width: 20, height: 20, startAt: 27, warningDuration: 2, fallDuration: 1.1, cooldown: 13, period: 16, phase: "dormant" },
+      { id: "east-fall", x: 748, y: 80, originY: 80, targetY: 430, width: 18, height: 18, startAt: 34, warningDuration: 1.8, fallDuration: 1.2, cooldown: 12, period: 15, phase: "dormant" },
+    ],
     spawn: { x: 28, y: 380 },
     decorations: [
       { x: 224, y: 389, size: 15 },

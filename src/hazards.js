@@ -34,6 +34,64 @@ function touches(left, right) {
     && left.y + left.height > right.y;
 }
 
+export function updateCalderaHazards(state, delta) {
+  const { world, player } = state;
+  let earthquakeActive = false;
+  let earthquakeWarning = false;
+
+  for (const quake of world.earthquakes ?? []) {
+    if (state.elapsed < quake.startAt) {
+      quake.phase = "dormant";
+      continue;
+    }
+    const time = (state.elapsed - quake.startAt) % quake.period;
+    if (time < quake.warningDuration) {
+      quake.phase = "warning";
+      earthquakeWarning = true;
+    } else if (time < quake.warningDuration + quake.activeDuration) {
+      quake.phase = "active";
+      earthquakeActive = true;
+    } else {
+      quake.phase = "dormant";
+    }
+  }
+
+  state.cameraShake = earthquakeActive
+    ? Math.max(state.cameraShake ?? 0, 3.5)
+    : earthquakeWarning
+      ? Math.max(state.cameraShake ?? 0, 0.8)
+      : Math.max(0, (state.cameraShake ?? 0) - delta * 12);
+
+  for (const rock of world.fallingRocks ?? []) {
+    if (state.elapsed < rock.startAt) {
+      rock.phase = "dormant";
+      rock.y = rock.originY;
+      continue;
+    }
+    const time = (state.elapsed - rock.startAt) % rock.period;
+    if (time < rock.warningDuration) {
+      rock.phase = "warning";
+      rock.y = rock.originY;
+    } else if (time < rock.warningDuration + rock.fallDuration) {
+      rock.phase = "falling";
+      const progress = (time - rock.warningDuration) / rock.fallDuration;
+      rock.y = rock.originY + (rock.targetY - rock.originY) * Math.min(1, progress);
+    } else {
+      rock.phase = "dormant";
+      rock.y = rock.originY;
+    }
+  }
+
+  if (player.invulnerability <= 0) {
+    const bounds = { x: player.x, y: player.y, width: player.width, height: player.height };
+    const rock = (world.fallingRocks ?? []).find((item) => (
+      item.phase === "falling"
+      && touches(bounds, item)
+    ));
+    if (rock) resetPlayer(state, "A falling volcanic rock struck you. Regroup at the safe ledge.");
+  }
+}
+
 function resetPlayer(state, reason) {
   const { player, world } = state;
   if (player.invulnerability > 0) return;
@@ -60,6 +118,7 @@ function resetPlayer(state, reason) {
 }
 
 export function updateHazards(state, delta) {
+  if (state.levelIndex === 2) updateCalderaHazards(state, delta);
   for (const vent of state.world.vents) {
     setVentPhase(vent, state.elapsed);
     updateVentPosition(vent, state.elapsed);

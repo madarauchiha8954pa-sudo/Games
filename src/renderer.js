@@ -236,6 +236,41 @@ function drawVents(context, world, elapsed) {
 }
 
 function drawCalderaFeatures(context, world, elapsed) {
+  for (const quake of world.earthquakes ?? []) {
+    if (quake.phase !== "warning") continue;
+    context.save();
+    context.globalAlpha = 0.45 + Math.sin(elapsed * 10) * 0.25;
+    context.strokeStyle = "#ffd46e";
+    context.lineWidth = 3;
+    context.setLineDash([8, 6]);
+    context.strokeRect(18, 118, CANVAS_WIDTH - 36, 292);
+    context.setLineDash([]);
+    context.restore();
+  }
+
+  for (const rock of world.fallingRocks ?? []) {
+    if (rock.phase === "warning") {
+      context.save();
+      context.globalAlpha = 0.55 + Math.sin(elapsed * 14) * 0.25;
+      context.fillStyle = "#ffd36e";
+      context.beginPath();
+      context.ellipse(rock.x + rock.width / 2, rock.targetY - 4, rock.width + 8, 5, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    } else if (rock.phase === "falling") {
+      context.fillStyle = "#30272b";
+      context.beginPath();
+      context.moveTo(rock.x + rock.width / 2, rock.y);
+      context.lineTo(rock.x + rock.width, rock.y + rock.height * 0.7);
+      context.lineTo(rock.x + rock.width * 0.72, rock.y + rock.height);
+      context.lineTo(rock.x + rock.width * 0.18, rock.y + rock.height * 0.82);
+      context.closePath();
+      context.fill();
+      context.fillStyle = "#a57858";
+      context.fillRect(rock.x + 4, rock.y + 5, 5, 4);
+    }
+  }
+
   for (const zone of world.safeZones) {
     context.fillStyle = "rgba(110, 231, 183, 0.16)";
     context.fillRect(zone.x, zone.y, zone.width, zone.height);
@@ -506,6 +541,13 @@ export function drawScene(context, state) {
 
   const elapsed = state.elapsed;
   const world = state.world;
+  context.save();
+  if (state.levelIndex === 2 && (state.cameraShake ?? 0) > 0) {
+    context.translate(
+      Math.sin((state.renderElapsed ?? elapsed) * 47) * state.cameraShake,
+      Math.cos((state.renderElapsed ?? elapsed) * 41) * state.cameraShake * 0.35,
+    );
+  }
   drawBackground(context, elapsed, world);
   if (world.theme === "core") drawCoreAtmosphere(context, elapsed);
 
@@ -537,6 +579,7 @@ export function drawScene(context, state) {
   drawTheodolites(context, state);
   drawBlocks(context, state);
   drawPlayer(context, state.player);
+  context.restore();
 
   context.fillStyle = "#f3a342";
   context.font = "bold 18px Segoe UI, sans-serif";

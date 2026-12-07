@@ -4,7 +4,7 @@ import { isBridgeNetworkConnected, updateBridges } from "../src/bridges.js";
 import { allBlocksPaired, isPairLocked, updateBlocks } from "../src/blocks.js";
 import { updateCaldera } from "../src/caldera.js";
 import { updateAlignmentPuzzle } from "../src/alignment.js";
-import { updateHazards } from "../src/hazards.js";
+import { updateCalderaHazards, updateHazards } from "../src/hazards.js";
 import { updateLevelFourObjective } from "../src/objectives.js";
 import { updatePlayer } from "../src/physics.js";
 import { loadLevel, loadProgress, markLevelComplete } from "../src/progression.js";
@@ -73,6 +73,8 @@ test("all four levels provide connected routes and their required mechanics", ()
   assert.equal(caldera.rotatingPlatforms.length, 3);
   assert.equal(caldera.safeZones.length, 4);
   assert.equal(caldera.alignmentObstacles.length, 3);
+  assert.equal(caldera.earthquakes.length, 2);
+  assert.equal(caldera.fallingRocks.length, 3);
   assert.equal(core.theme, "core");
   assert.equal(core.bridges.length, 4);
   assert.equal(core.theodolites.length, 8);
@@ -154,6 +156,34 @@ test("an interaction press without a nearby target is cleared", () => {
 
   assert.equal(state.input.interactPressed, false);
   assert.match(state.lastMessage, /Move closer/);
+});
+
+test("caldera earthquakes warn before camera shake", () => {
+  const state = createLevelState(2);
+  state.elapsed = 18;
+  updateCalderaHazards(state, 0);
+  assert.equal(state.world.earthquakes[0].phase, "warning");
+
+  state.elapsed = 20.1;
+  updateCalderaHazards(state, 0);
+  assert.equal(state.world.earthquakes[0].phase, "active");
+  assert.equal(state.cameraShake > 0, true);
+});
+
+test("caldera falling rocks warn and reset on impact", () => {
+  const state = createLevelState(2);
+  const rock = state.world.fallingRocks[0];
+  state.elapsed = rock.startAt;
+  updateCalderaHazards(state, 0);
+  assert.equal(rock.phase, "warning");
+
+  state.elapsed = rock.startAt + rock.warningDuration + rock.fallDuration * 0.5;
+  state.player.x = rock.x - 4;
+  state.player.y = rock.originY + (rock.targetY - rock.originY) * 0.5;
+  rock.phase = "falling";
+  updateCalderaHazards(state, 0);
+  assert.equal(state.player.health, 2);
+  assert.equal(state.player.x, state.world.spawn.x);
 });
 
 test("vent warnings precede eruptions", () => {
