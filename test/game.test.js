@@ -69,6 +69,8 @@ test("all four levels provide connected routes and their required mechanics", ()
   assert.equal(crossing.bridges.length, 2);
   assert.equal(crossing.blocks.length, 4);
   assert.equal(crossing.vents.some((vent) => vent.travel > 0), true);
+  assert.equal(chamber.theme, undefined);
+  assert.equal(crossing.theme, undefined);
   assert.equal(caldera.bridges.length, 3);
   assert.equal(caldera.rotatingPlatforms.length, 3);
   assert.equal(caldera.safeZones.length, 4);
