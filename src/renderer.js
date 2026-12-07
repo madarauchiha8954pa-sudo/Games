@@ -264,6 +264,21 @@ function drawLava(context, chasm, elapsed) {
     context.ellipse(x, y, 9 + (i % 3) * 3, 2, 0, 0, Math.PI * 2);
     context.fill();
   }
+  context.strokeStyle = "rgba(255, 238, 153, 0.48)";
+  context.lineWidth = 1;
+  for (let i = 0; i < 3; i += 1) {
+    context.beginPath();
+    context.moveTo(chasm.x + i * 31, top + 10);
+    context.bezierCurveTo(
+      chasm.x + i * 31 + 20,
+      top + 4 + Math.sin(elapsed * 4 + i) * 4,
+      chasm.x + i * 31 + 38,
+      top + 16,
+      chasm.x + i * 31 + 58,
+      top + 8,
+    );
+    context.stroke();
+  }
 }
 
 function drawPlatform(context, platform) {
@@ -282,6 +297,12 @@ function drawPlatform(context, platform) {
     context.closePath();
     context.fill();
   }
+  context.strokeStyle = "rgba(198, 162, 126, 0.28)";
+  context.lineWidth = 1;
+  context.beginPath();
+  context.moveTo(x + 12, y + 15);
+  context.lineTo(x + width - 12, y + 15);
+  context.stroke();
 }
 
 function drawVents(context, world, elapsed) {
@@ -615,7 +636,17 @@ function drawBlocks(context, state) {
 
 function drawBridges(context, state) {
   for (const bridge of state.world.bridges) {
-    if (!bridge.active) continue;
+    if (!bridge.active) {
+      context.save();
+      context.globalAlpha = 0.28;
+      context.strokeStyle = "#87a4a7";
+      context.lineWidth = 2;
+      context.setLineDash([7, 7]);
+      context.strokeRect(bridge.x, bridge.y, bridge.width, bridge.height);
+      context.setLineDash([]);
+      context.restore();
+      continue;
+    }
 
     context.save();
     context.shadowColor = "#79e9ed";
