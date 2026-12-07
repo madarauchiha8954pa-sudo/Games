@@ -82,6 +82,7 @@ function createLevelThreeWorld() {
     width: 960,
     height: 540,
     floorY: 430,
+    levelTheme: "caldera",
     platforms: [
       { x: 0, y: 430, width: 210, height: 110, kind: "basalt" },
       { x: 350, y: 430, width: 80, height: 110, kind: "basalt" },

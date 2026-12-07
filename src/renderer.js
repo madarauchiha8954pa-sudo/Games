@@ -3,7 +3,102 @@ import { angularError, isTheodoliteAligned } from "./theodolite.js";
 export const CANVAS_WIDTH = 960;
 export const CANVAS_HEIGHT = 540;
 
-function drawBackground(context, elapsed = 0) {
+function drawCalderaBackground(context, elapsed) {
+  const sky = context.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+  sky.addColorStop(0, "#17131f");
+  sky.addColorStop(0.45, "#3b2028");
+  sky.addColorStop(1, "#8f3827");
+  context.fillStyle = sky;
+  context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  context.fillStyle = "rgba(18, 14, 24, 0.82)";
+  context.beginPath();
+  context.moveTo(0, 210);
+  context.bezierCurveTo(130, 178, 178, 225, 300, 188);
+  context.bezierCurveTo(430, 148, 510, 218, 650, 178);
+  context.bezierCurveTo(790, 138, 875, 190, 960, 160);
+  context.lineTo(960, 365);
+  context.lineTo(0, 365);
+  context.closePath();
+  context.fill();
+
+  context.fillStyle = "#2d2025";
+  context.beginPath();
+  context.moveTo(0, 300);
+  context.lineTo(0, 245);
+  context.lineTo(108, 205);
+  context.lineTo(190, 270);
+  context.lineTo(318, 178);
+  context.lineTo(430, 278);
+  context.lineTo(548, 192);
+  context.lineTo(680, 275);
+  context.lineTo(822, 168);
+  context.lineTo(960, 244);
+  context.lineTo(960, 370);
+  context.closePath();
+  context.fill();
+
+  context.fillStyle = "#17151a";
+  context.beginPath();
+  context.moveTo(0, 330);
+  context.lineTo(92, 248);
+  context.lineTo(175, 318);
+  context.lineTo(286, 232);
+  context.lineTo(390, 330);
+  context.lineTo(510, 220);
+  context.lineTo(622, 324);
+  context.lineTo(748, 236);
+  context.lineTo(860, 318);
+  context.lineTo(960, 250);
+  context.lineTo(960, 390);
+  context.lineTo(0, 390);
+  context.closePath();
+  context.fill();
+
+  for (const river of [
+    { startX: 96, endX: 324, y: 282 },
+    { startX: 535, endX: 792, y: 304 },
+  ]) {
+    context.strokeStyle = "rgba(255, 92, 32, 0.8)";
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(river.startX, 360);
+    context.bezierCurveTo(river.startX + 18, river.y, river.endX - 60, river.y + 18, river.endX, river.y);
+    context.stroke();
+  }
+
+  context.fillStyle = "rgba(45, 35, 48, 0.72)";
+  for (let i = 0; i < 5; i += 1) {
+    const x = ((i * 211 + elapsed * 5) % 1080) - 60;
+    context.beginPath();
+    context.ellipse(x, 138 - (i % 2) * 28, 82, 18, -0.08, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  for (let i = 0; i < 22; i += 1) {
+    const x = (i * 83 + elapsed * (3 + i % 3)) % (CANVAS_WIDTH + 20);
+    const y = 75 + ((i * 71 + elapsed * (8 + i % 4)) % 330);
+    const ember = i % 5 === 0;
+    context.fillStyle = ember
+      ? `rgba(255, 155, 62, ${0.45 + Math.sin(elapsed * 3 + i) * 0.2})`
+      : "rgba(189, 174, 160, 0.38)";
+    context.fillRect(x, y, ember ? 2 : 1, ember ? 2 : 1);
+  }
+
+  for (const eruption of [270, 714]) {
+    const pulse = 12 + Math.sin(elapsed * 1.1 + eruption) * 5;
+    context.fillStyle = "rgba(255, 99, 38, 0.72)";
+    context.beginPath();
+    context.arc(eruption, 260 - pulse, 5 + pulse * 0.18, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+function drawBackground(context, elapsed = 0, world) {
+  if (world?.levelTheme === "caldera") {
+    drawCalderaBackground(context, elapsed);
+    return;
+  }
   const sky = context.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
   sky.addColorStop(0, "#211c29");
   sky.addColorStop(0.52, "#542b2c");
@@ -411,7 +506,7 @@ export function drawScene(context, state) {
 
   const elapsed = state.elapsed;
   const world = state.world;
-  drawBackground(context, elapsed);
+  drawBackground(context, elapsed, world);
   if (world.theme === "core") drawCoreAtmosphere(context, elapsed);
 
   for (const chasm of world.chasms) {
