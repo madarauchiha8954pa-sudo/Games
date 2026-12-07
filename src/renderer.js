@@ -134,22 +134,117 @@ function drawBackground(context, elapsed = 0, world) {
 }
 
 function drawCoreAtmosphere(context, elapsed) {
-  context.fillStyle = "rgba(25, 16, 39, 0.76)";
+  context.fillStyle = "rgba(10, 10, 18, 0.82)";
   context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-  const coreGlow = context.createRadialGradient(480, 190, 18, 480, 190, 410);
-  coreGlow.addColorStop(0, "rgba(255, 105, 45, 0.55)");
-  coreGlow.addColorStop(0.35, "rgba(151, 51, 72, 0.28)");
-  coreGlow.addColorStop(1, "rgba(26, 13, 39, 0)");
+
+  context.fillStyle = "#17151f";
+  context.beginPath();
+  context.moveTo(0, 0);
+  context.lineTo(0, 330);
+  context.lineTo(74, 290);
+  context.lineTo(148, 338);
+  context.lineTo(220, 252);
+  context.lineTo(300, 348);
+  context.lineTo(390, 270);
+  context.lineTo(470, 350);
+  context.lineTo(560, 260);
+  context.lineTo(660, 348);
+  context.lineTo(760, 240);
+  context.lineTo(860, 326);
+  context.lineTo(960, 258);
+  context.lineTo(960, 0);
+  context.closePath();
+  context.fill();
+
+  context.fillStyle = "#231721";
+  context.beginPath();
+  context.moveTo(0, 390);
+  context.lineTo(0, 270);
+  context.lineTo(116, 214);
+  context.lineTo(210, 338);
+  context.lineTo(342, 205);
+  context.lineTo(430, 350);
+  context.lineTo(530, 188);
+  context.lineTo(650, 342);
+  context.lineTo(770, 198);
+  context.lineTo(870, 330);
+  context.lineTo(960, 218);
+  context.lineTo(960, 430);
+  context.closePath();
+  context.fill();
+
+  const corePulse = 1 + Math.sin(elapsed * 1.4) * 0.08;
+  const coreGlow = context.createRadialGradient(480, 196, 12, 480, 196, 250);
+  coreGlow.addColorStop(0, `rgba(255, 223, 126, ${0.95 * corePulse})`);
+  coreGlow.addColorStop(0.12, "rgba(255, 112, 42, 0.82)");
+  coreGlow.addColorStop(0.42, "rgba(184, 46, 67, 0.36)");
+  coreGlow.addColorStop(1, "rgba(30, 16, 38, 0)");
   context.fillStyle = coreGlow;
   context.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
   context.save();
-  context.globalAlpha = 0.28 + Math.sin(elapsed * 1.7) * 0.04;
-  context.fillStyle = "#ffb36e";
+  context.translate(480, 196);
+  context.scale(corePulse, corePulse);
+  context.globalAlpha = 0.92;
+  context.fillStyle = "#ff6a32";
   context.beginPath();
-  context.arc(480, 190, 44 + Math.sin(elapsed * 1.2) * 3, 0, Math.PI * 2);
+  context.moveTo(-58, 12);
+  context.bezierCurveTo(-46, -58, 42, -62, 58, 8);
+  context.bezierCurveTo(48, 70, -48, 68, -58, 12);
+  context.closePath();
   context.fill();
   context.restore();
+
+  for (const waterfall of [190, 710]) {
+    const lava = context.createLinearGradient(waterfall, 150, waterfall, 430);
+    lava.addColorStop(0, "#ffd36e");
+    lava.addColorStop(0.25, "#ff6c2e");
+    lava.addColorStop(1, "rgba(124, 25, 31, 0)");
+    context.fillStyle = lava;
+    context.fillRect(waterfall - 8, 148, 16, 282);
+    context.fillStyle = "rgba(255, 205, 104, 0.55)";
+    context.fillRect(waterfall - 2 + Math.sin(elapsed * 3 + waterfall) * 3, 160, 3, 260);
+  }
+
+  context.strokeStyle = "rgba(255, 126, 66, 0.48)";
+  context.lineWidth = 2;
+  for (let i = 0; i < 9; i += 1) {
+    const x = 80 + i * 96;
+    context.beginPath();
+    context.moveTo(x, 330);
+    context.lineTo(x + 28, 302);
+    context.lineTo(x + 18, 278);
+    context.stroke();
+  }
+
+  for (const crystal of [
+    { x: 92, y: 346, h: 54 },
+    { x: 328, y: 338, h: 68 },
+    { x: 634, y: 344, h: 58 },
+    { x: 866, y: 338, h: 72 },
+  ]) {
+    context.save();
+    context.translate(crystal.x, crystal.y);
+    context.rotate(Math.sin(elapsed * 0.8 + crystal.x) * 0.03);
+    context.fillStyle = "rgba(92, 225, 218, 0.72)";
+    context.beginPath();
+    context.moveTo(-10, 0);
+    context.lineTo(-5, -crystal.h);
+    context.lineTo(8, -crystal.h + 12);
+    context.lineTo(12, 0);
+    context.closePath();
+    context.fill();
+    context.restore();
+  }
+
+  for (let i = 0; i < 18; i += 1) {
+    const x = (i * 67 + elapsed * (5 + i % 2)) % (CANVAS_WIDTH + 30);
+    const y = 90 + ((i * 53 - elapsed * (7 + i % 3)) % 330 + 330) % 330;
+    context.fillStyle = i % 4 === 0
+      ? "rgba(255, 150, 78, 0.42)"
+      : "rgba(164, 145, 155, 0.32)";
+    context.fillRect(x, y, i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
+  }
 }
 
 function drawLava(context, chasm, elapsed) {
