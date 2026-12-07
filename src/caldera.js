@@ -99,6 +99,25 @@ export function updateCaldera(state) {
   });
   state.isAligned = state.angleAligned && !state.alignmentObstructed;
   updateSafeZone(state);
+
+  for (const crystal of world.rotatingCrystals ?? []) {
+    crystal.angle = crystal.targetAngle
+      + Math.sin(state.elapsed * crystal.speed) * 0.72;
+    crystal.aligned = Math.abs(
+      ((crystal.angle - crystal.targetAngle + Math.PI) % (Math.PI * 2)) - Math.PI
+    ) < 0.16;
+  }
+
+  for (const platform of world.unstablePlatforms ?? []) {
+    if (state.elapsed < platform.startAt) {
+      platform.phase = "stable";
+      continue;
+    }
+    const time = (state.elapsed - platform.startAt) % platform.period;
+    if (time < platform.warningDuration) platform.phase = "warning";
+    else if (time < platform.warningDuration + platform.collapsedDuration) platform.phase = "collapsed";
+    else platform.phase = "stable";
+  }
 }
 
 export function rotatingPlatformCollisionBounds(platform) {

@@ -194,9 +194,9 @@ function createLevelFourWorld() {
     theme: "core",
     platforms: [
       { x: 0, y: 430, width: 185, height: 110, kind: "basalt" },
-      { x: 315, y: 430, width: 75, height: 110, kind: "basalt" },
+      { id: "core-unstable-1", x: 315, y: 430, width: 75, height: 110, kind: "basalt" },
       { x: 520, y: 430, width: 75, height: 110, kind: "basalt" },
-      { x: 735, y: 430, width: 75, height: 110, kind: "basalt" },
+      { id: "core-unstable-2", x: 735, y: 430, width: 75, height: 110, kind: "basalt" },
       { x: 890, y: 430, width: 70, height: 110, kind: "basalt" },
     ],
     chasms: [
@@ -241,6 +241,21 @@ function createLevelFourWorld() {
     ],
     alignmentProgress: { nextOrder: 1, completedStageIds: [] },
     rotatingPlatforms: [],
+    rotatingCrystals: [
+      { id: "core-crystal-1", x: 302, y: 365, width: 14, height: 42, angle: 0, targetAngle: 1.57, speed: 0.38, aligned: false },
+      { id: "core-crystal-2", x: 700, y: 365, width: 14, height: 42, angle: 0.8, targetAngle: 0.0, speed: -0.32, aligned: false },
+    ],
+    magmaSurges: [
+      { id: "core-surge-west", x: 185, y: 430, width: 130, height: 48, startAt: 16, warningDuration: 2.5, activeDuration: 3.5, cooldown: 12, period: 18, phase: "dormant" },
+      { id: "core-surge-east", x: 595, y: 430, width: 215, height: 48, startAt: 25, warningDuration: 2.5, activeDuration: 4, cooldown: 14, period: 20.5, phase: "dormant" },
+    ],
+    unstablePlatforms: [
+      { id: "core-unstable-1", x: 315, y: 430, width: 75, height: 110, startAt: 12, warningDuration: 2, collapsedDuration: 3.5, cooldown: 14, period: 19.5, phase: "stable" },
+      { id: "core-unstable-2", x: 735, y: 430, width: 75, height: 110, startAt: 21, warningDuration: 2, collapsedDuration: 3.5, cooldown: 14, period: 19.5, phase: "stable" },
+    ],
+    corePulses: [
+      { id: "core-pulse", startAt: 8, period: 10, duration: 1.2, active: false },
+    ],
     safeZones: [
       { x: 52, y: 424, width: 76, height: 6, label: "OUTER SHELF" },
       { x: 315, y: 424, width: 75, height: 6, label: "CORE SHELF I" },

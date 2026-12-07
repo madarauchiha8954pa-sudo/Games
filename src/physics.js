@@ -7,7 +7,15 @@ const GRAVITY = 1250;
 function getPlatforms(state) {
   const bridges = state.world.bridges.filter((bridge) => bridge.active);
   const rotating = state.world.rotatingPlatforms.map(rotatingPlatformCollisionBounds);
-  return [...state.world.platforms, ...bridges, ...rotating];
+  const collapsedIds = new Set(
+    (state.world.unstablePlatforms ?? [])
+      .filter((platform) => platform.phase === "collapsed")
+      .map((platform) => platform.id)
+  );
+  const stablePlatforms = state.world.platforms.filter((platform) => (
+    !platform.id || !collapsedIds.has(platform.id)
+  ));
+  return [...stablePlatforms, ...bridges, ...rotating];
 }
 
 function overlaps(left, right) {

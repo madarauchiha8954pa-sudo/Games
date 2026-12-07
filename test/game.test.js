@@ -4,7 +4,7 @@ import { isBridgeNetworkConnected, updateBridges } from "../src/bridges.js";
 import { allBlocksPaired, isPairLocked, updateBlocks } from "../src/blocks.js";
 import { updateCaldera } from "../src/caldera.js";
 import { updateAlignmentPuzzle } from "../src/alignment.js";
-import { updateCalderaHazards, updateHazards } from "../src/hazards.js";
+import { updateCalderaHazards, updateCoreHazards, updateHazards } from "../src/hazards.js";
 import { updateLevelFourObjective } from "../src/objectives.js";
 import { updatePlayer } from "../src/physics.js";
 import { loadLevel, loadProgress, markLevelComplete } from "../src/progression.js";
@@ -82,6 +82,9 @@ test("all four levels provide connected routes and their required mechanics", ()
   assert.equal(core.exit.locked, true);
   assert.equal(core.vents.length, 5);
   assert.equal(new Set(core.vents.map((vent) => vent.movementPattern)).size, 2);
+  assert.equal(core.rotatingCrystals.length, 2);
+  assert.equal(core.magmaSurges.length, 2);
+  assert.equal(core.unstablePlatforms.length, 2);
 });
 
 test("a viaduct requires aligned scopes, paired blocks, and dormant vents", () => {
@@ -184,6 +187,40 @@ test("caldera falling rocks warn and reset on impact", () => {
   updateCalderaHazards(state, 0);
   assert.equal(state.player.health, 2);
   assert.equal(state.player.x, state.world.spawn.x);
+});
+
+test("core surges warn before activation and reset the player", () => {
+  const state = createLevelState(3);
+  const surge = state.world.magmaSurges[0];
+  state.elapsed = surge.startAt;
+  updateCoreHazards(state, 0);
+  assert.equal(surge.phase, "warning");
+
+  state.elapsed = surge.startAt + surge.warningDuration;
+  state.player.x = surge.x + 10;
+  state.player.y = 388;
+  updateCoreHazards(state, 0);
+  assert.equal(surge.phase, "active");
+  assert.equal(state.player.health, 2);
+  assert.equal(state.player.x, state.world.spawn.x);
+});
+
+test("core crystals rotate and unstable platforms collapse and recover", () => {
+  const state = createLevelState(3);
+  const crystal = state.world.rotatingCrystals[0];
+  const platform = state.world.unstablePlatforms[0];
+  state.elapsed = 12;
+  updateCaldera(state);
+  assert.notEqual(crystal.angle, 0);
+  assert.equal(platform.phase, "warning");
+
+  state.elapsed = 14.1;
+  updateCaldera(state);
+  assert.equal(platform.phase, "collapsed");
+
+  state.elapsed = 20.1;
+  updateCaldera(state);
+  assert.equal(platform.phase, "stable");
 });
 
 test("vent warnings precede eruptions", () => {

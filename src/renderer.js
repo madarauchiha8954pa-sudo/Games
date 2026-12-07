@@ -331,6 +331,47 @@ function drawVents(context, world, elapsed) {
 }
 
 function drawCalderaFeatures(context, world, elapsed) {
+  for (const crystal of world.rotatingCrystals ?? []) {
+    context.save();
+    context.translate(crystal.x + crystal.width / 2, crystal.y + crystal.height / 2);
+    context.rotate(crystal.angle);
+    context.shadowColor = crystal.aligned ? "#8fffd1" : "#69d9e8";
+    context.shadowBlur = crystal.aligned ? 14 : 6;
+    context.fillStyle = crystal.aligned ? "#a2ffd8" : "#61c6d4";
+    context.beginPath();
+    context.moveTo(0, -crystal.height / 2);
+    context.lineTo(crystal.width / 2, 0);
+    context.lineTo(0, crystal.height / 2);
+    context.lineTo(-crystal.width / 2, 0);
+    context.closePath();
+    context.fill();
+    context.restore();
+  }
+
+  for (const surge of world.magmaSurges ?? []) {
+    if (surge.phase === "dormant") continue;
+    context.save();
+    context.fillStyle = surge.phase === "warning"
+      ? "rgba(255, 196, 88, 0.35)"
+      : "rgba(255, 91, 42, 0.82)";
+    context.strokeStyle = surge.phase === "warning" ? "#ffd36e" : "#ff6a32";
+    context.lineWidth = 3;
+    context.fillRect(surge.x, surge.y - surge.height, surge.width, surge.height);
+    context.setLineDash(surge.phase === "warning" ? [7, 5] : []);
+    context.strokeRect(surge.x, surge.y - surge.height, surge.width, surge.height);
+    context.restore();
+  }
+
+  for (const platform of world.unstablePlatforms ?? []) {
+    if (platform.phase === "stable") continue;
+    context.save();
+    context.strokeStyle = platform.phase === "warning" ? "#ffd36e" : "#a64e43";
+    context.lineWidth = 3;
+    context.setLineDash(platform.phase === "warning" ? [8, 5] : [4, 4]);
+    context.strokeRect(platform.x, platform.y, platform.width, platform.height);
+    context.restore();
+  }
+
   for (const quake of world.earthquakes ?? []) {
     if (quake.phase !== "warning") continue;
     context.save();

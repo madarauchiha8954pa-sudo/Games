@@ -34,6 +34,45 @@ function touches(left, right) {
     && left.y + left.height > right.y;
 }
 
+export function updateCoreHazards(state, delta) {
+  const { world, player } = state;
+  let surgeActive = false;
+  for (const surge of world.magmaSurges ?? []) {
+    if (state.elapsed < surge.startAt) {
+      surge.phase = "dormant";
+      continue;
+    }
+    const time = (state.elapsed - surge.startAt) % surge.period;
+    if (time < surge.warningDuration) surge.phase = "warning";
+    else if (time < surge.warningDuration + surge.activeDuration) {
+      surge.phase = "active";
+      surgeActive = true;
+    } else surge.phase = "dormant";
+  }
+
+  for (const pulse of world.corePulses ?? []) {
+    if (state.elapsed < pulse.startAt) {
+      pulse.active = false;
+      continue;
+    }
+    pulse.active = (state.elapsed - pulse.startAt) % pulse.period < pulse.duration;
+  }
+
+  if (surgeActive && player.invulnerability <= 0) {
+    const bounds = { x: player.x, y: player.y, width: player.width, height: player.height };
+    const surge = (world.magmaSurges ?? []).find((item) => (
+      item.phase === "active" && touches(bounds, {
+        x: item.x,
+        y: item.y - item.height,
+        width: item.width,
+        height: item.height,
+      })
+    ));
+    if (surge) resetPlayer(state, "A magma surge swept across the core shelf.");
+  }
+  state.corePulseActive = (world.corePulses ?? []).some((pulse) => pulse.active);
+}
+
 export function updateCalderaHazards(state, delta) {
   const { world, player } = state;
   let earthquakeActive = false;
@@ -119,6 +158,7 @@ function resetPlayer(state, reason) {
 
 export function updateHazards(state, delta) {
   if (state.levelIndex === 2) updateCalderaHazards(state, delta);
+  if (state.levelIndex === 3) updateCoreHazards(state, delta);
   for (const vent of state.world.vents) {
     setVentPhase(vent, state.elapsed);
     updateVentPosition(vent, state.elapsed);
